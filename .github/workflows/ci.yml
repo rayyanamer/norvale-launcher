@@ -22,6 +22,16 @@ jobs:
         with:
           go-version: '1.26'
           cache: true
+      - name: Install Linux native webview dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential pkg-config \
+            libgtk-4-dev libwebkitgtk-6.0-dev \
+            libayatana-appindicator3-dev librsvg2-dev \
+            libgl1-mesa-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev
       - name: Run Go tests
         run: go test . ./internal/launcher -count=1
       - name: Check formatting
