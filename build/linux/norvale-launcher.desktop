@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Norvale Launcher
+Comment=Simple, offline-first Minecraft: Java Edition launcher
+Exec=norvale-launcher
+Terminal=false
+Type=Application
+Icon=norvale-launcher
+Categories=Game;
+StartupWMClass=norvale-launcher

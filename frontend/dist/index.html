@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Norvale Launcher</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">N</div>
+        <div>
+          <h1>Norvale Launcher</h1>
+          <p>Minecraft: Java Edition · Offline-first</p>
+        </div>
+      </div>
+      <div class="account-controls">
+        <label class="sr-only" for="accountSelect">Account</label>
+        <select id="accountSelect" aria-label="Account"></select>
+        <button id="accountsButton" type="button" class="secondary">Accounts</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel instances-panel" aria-labelledby="instancesHeading">
+        <div class="panel-heading">
+          <h2 id="instancesHeading">Instances</h2>
+          <button id="newInstanceButton" type="button" class="icon-button" title="Create instance" aria-label="Create instance">+</button>
+        </div>
+
+        <form id="createForm" class="create-form" hidden>
+          <label>Name
+            <input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" />
+          </label>
+          <label>Minecraft version
+            <select id="versionSelect" name="version" required></select>
+          </label>
+          <label>RAM <span class="muted">(MB)</span>
+            <input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required />
+          </label>
+          <label>Profile type
+            <select id="accountTypeSelect" name="accountType">
+              <option value="offline">Offline</option>
+              <option value="elyby">Ely.by</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary">Create</button>
+            <button id="cancelCreate" type="button" class="secondary">Cancel</button>
+          </div>
+          <p id="versionHint" class="muted form-hint"></p>
+        </form>
+
+        <div id="instanceList" class="instance-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel launch-panel" aria-labelledby="selectedName">
+        <div class="selected-heading">
+          <div>
+            <p class="eyebrow">Selected instance</p>
+            <h2 id="selectedName">No instance</h2>
+            <p id="selectedMeta" class="muted">Create an instance to get started.</p>
+          </div>
+          <span id="selectedBadge" class="badge" hidden></span>
+        </div>
+
+        <div class="launch-actions">
+          <button id="playButton" type="button" class="play-button" disabled>
+            <span aria-hidden="true">▶</span> Play
+          </button>
+          <button id="stopButton" type="button" class="secondary" hidden>Stop</button>
+        </div>
+
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-label">
+            <span id="progressMessage">Ready</span>
+            <span id="progressPercent"></span>
+          </div>
+          <progress id="progressBar" max="100" value="0"></progress>
+        </div>
+        <p id="errorMessage" class="error" role="alert" hidden></p>
+      </section>
+    </main>
+
+    <section class="panel console-panel" aria-labelledby="consoleHeading">
+      <div class="panel-heading console-heading">
+        <h2 id="consoleHeading">Live game log</h2>
+        <button id="clearLog" type="button" class="secondary small">Clear</button>
+      </div>
+      <pre id="logOutput" class="log-output" aria-live="polite" aria-label="Game console log"></pre>
+    </section>
+  </div>
+
+  <dialog id="accountsDialog" class="accounts-dialog">
+    <div class="dialog-heading">
+      <div>
+        <h2>Accounts</h2>
+        <p class="muted">Offline profiles work without internet. Ely.by uses authlib-injector.</p>
+      </div>
+      <button id="closeAccounts" type="button" class="icon-button" aria-label="Close">×</button>
+    </div>
+
+    <div class="account-forms">
+      <form id="offlineForm" class="account-form">
+        <h3>Offline profile</h3>
+        <label>Username
+          <input id="offlineUsername" type="text" maxlength="32" required placeholder="Player" autocomplete="username" />
+        </label>
+        <button type="submit" class="primary">Add offline</button>
+      </form>
+
+      <form id="elybyForm" class="account-form">
+        <h3>Ely.by profile</h3>
+        <label>Username or email
+          <input id="elybyUsername" type="text" required maxlength="320" autocomplete="username" />
+        </label>
+        <label>Password
+          <input id="elybyPassword" type="password" required autocomplete="current-password" />
+        </label>
+        <button type="submit" class="primary">Log in with Ely.by</button>
+        <p id="elybyError" class="error" role="alert" hidden></p>
+      </form>
+    </div>
+
+    <div id="accountList" class="account-list"></div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
