@@ -181,6 +181,7 @@ func (m *Minecraft) prepare(ctx context.Context, instance Instance, gameDir stri
 	memoryJVM := []string{
 		fmt.Sprintf("-Xmx%dM", clampRAM(instance.RAM)),
 		"-Xms512M",
+		"-Dorg.lwjgl.librarypath=" + nativesRoot,
 		"-Dfile.encoding=UTF-8",
 		"-Dstdout.encoding=UTF-8",
 		"-Dstderr.encoding=UTF-8",

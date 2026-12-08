@@ -2,7 +2,6 @@ package launcher
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -25,9 +24,21 @@ type DownloadTask struct {
 }
 
 func defaultHTTPClient() *http.Client {
-	return &http.Client{Timeout: 3 * time.Minute}
+	transport, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		return &http.Client{Timeout: 3 * time.Minute}
+	}
+	cloned := transport.Clone()
+	cloned.MaxIdleConns = 128
+	cloned.MaxIdleConnsPerHost = 32
+	cloned.MaxConnsPerHost = 32
+	return &http.Client{Transport: cloned, Timeout: 3 * time.Minute}
 }
 
+// RunDownloads downloads independent tasks in parallel. One slow or failed file
+// never cancels unrelated verified downloads. Each individual file is retried;
+// valid cached files return immediately. Any incomplete work is reported after
+// all independent work has had a chance to finish.
 func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask, phase, instanceID string, emit func(Progress)) error {
 	if len(tasks) == 0 {
 		return nil
@@ -39,8 +50,6 @@ func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask
 		emit = func(Progress) {}
 	}
 
-	// Deduplicate destinations. Minecraft sometimes lists shared libraries twice;
-	// downloading the same cache path concurrently would be wasteful and racy.
 	unique := make(map[string]DownloadTask, len(tasks))
 	ordered := make([]DownloadTask, 0, len(tasks))
 	for _, task := range tasks {
@@ -70,11 +79,9 @@ func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask
 	var errOnce sync.Once
 	var firstErr error
 
-	report := func(task DownloadTask, done bool, err error) {
+	report := func(task DownloadTask, err error) {
 		mu.Lock()
-		if done {
-			current++
-		}
+		current++
 		snapshotCurrent := current
 		errText := ""
 		if err != nil {
@@ -100,15 +107,12 @@ func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask
 	if workers < 4 {
 		workers = 4
 	}
-	if workers > 16 {
-		workers = 16
+	if workers > 24 {
+		workers = 24
 	}
 	if workers > len(ordered) {
 		workers = len(ordered)
 	}
-
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
 
 	jobs := make(chan DownloadTask)
 	var wg sync.WaitGroup
@@ -117,21 +121,16 @@ func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask
 		go func() {
 			defer wg.Done()
 			for task := range jobs {
-				if ctx.Err() != nil {
-					// Do not mark skipped work as complete.
+				if err := ctx.Err(); err != nil {
+					report(task, err)
 					continue
 				}
 				err := downloadFile(ctx, client, task)
-				if err != nil && !errors.Is(err, context.Canceled) {
-					report(task, true, fmt.Errorf("%s: %w", task.Label, err))
-					cancel()
-					continue
-				}
 				if err != nil {
-					report(task, true, err)
+					report(task, fmt.Errorf("%s: %w", task.Label, err))
 					continue
 				}
-				report(task, true, nil)
+				report(task, nil)
 			}
 		}()
 	}
@@ -146,18 +145,11 @@ sendLoop:
 	}
 	close(jobs)
 	wg.Wait()
+
 	if firstErr != nil {
 		return firstErr
 	}
-	if err := ctx.Err(); err != nil && firstErr == nil {
-		// A caller cancellation is meaningful; an internally cancelled context
-		// after another download error is already represented by firstErr.
-		if ctx.Err() == context.Canceled {
-			select {
-			case <-ctx.Done():
-			default:
-			}
-		}
+	if err := ctx.Err(); err != nil {
 		return err
 	}
 	return nil
@@ -174,6 +166,53 @@ func downloadFile(ctx context.Context, client *http.Client, task DownloadTask) e
 		return fmt.Errorf("no download URL and no valid cached file")
 	}
 
+	const attempts = 3
+	var lastErr error
+	for attempt := 1; attempt <= attempts; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		lastErr = downloadFileOnce(ctx, client, task)
+		if lastErr == nil {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if attempt == attempts || !retryableDownloadError(lastErr) {
+			return lastErr
+		}
+		delay := time.Duration(attempt) * 750 * time.Millisecond
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		case <-timer.C:
+		}
+	}
+	return lastErr
+}
+
+func retryableDownloadError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if err == context.Canceled || strings.Contains(strings.ToLower(err.Error()), "context canceled") {
+		return false
+	}
+	message := strings.ToLower(err.Error())
+	// Permanent client errors need correction; server throttling/timeouts and
+	// temporary server failures can succeed on another attempt.
+	for _, permanent := range []string{"http 400", "http 401", "http 403", "http 404", "http 410", "http 422"} {
+		if strings.Contains(message, permanent) {
+			return false
+		}
+	}
+	return true
+}
+
+func downloadFileOnce(ctx context.Context, client *http.Client, task DownloadTask) error {
 	if err := os.MkdirAll(filepath.Dir(task.Path), 0o755); err != nil {
 		return err
 	}
@@ -231,15 +270,10 @@ func downloadFile(ctx context.Context, client *http.Client, task DownloadTask) e
 		}
 	}
 
-	// Rename only after the complete temporary file has passed verification.
-	// Replace an invalid cached file only after a valid replacement exists.
 	if _, err := os.Stat(task.Path); err == nil {
 		if err := os.Remove(task.Path); err != nil {
 			return err
 		}
-	}
-	if err := os.MkdirAll(filepath.Dir(task.Path), 0o755); err != nil {
-		return err
 	}
 	if err := os.Rename(tmpName, task.Path); err != nil {
 		return err

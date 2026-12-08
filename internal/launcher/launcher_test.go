@@ -300,6 +300,37 @@ func TestRunDownloadsParallelWithSHA1(t *testing.T) {
 	}
 }
 
+func TestRunDownloadsOneFailureDoesNotCancelOthers(t *testing.T) {
+	payload := []byte("healthy independent download")
+	sum := sha1.Sum(payload)
+	checksum := hex.EncodeToString(sum[:])
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/bad" {
+			_, _ = w.Write([]byte("not the expected payload"))
+			return
+		}
+		_, _ = w.Write(payload)
+	}))
+	defer server.Close()
+
+	root := t.TempDir()
+	badDest := filepath.Join(root, "bad")
+	goodDest := filepath.Join(root, "good")
+	err := RunDownloads(context.Background(), server.Client(), []DownloadTask{
+		{URL: server.URL + "/bad", Path: badDest, SHA1: checksum, Label: "bad"},
+		{URL: server.URL + "/good", Path: goodDest, SHA1: checksum, Label: "good"},
+	}, "download", "", nil)
+	if err == nil {
+		t.Fatal("expected incomplete-work error")
+	}
+	if !verifySHA1(goodDest, checksum) {
+		t.Fatal("healthy independent file was cancelled")
+	}
+	if verifySHA1(badDest, checksum) {
+		t.Fatal("invalid file was installed")
+	}
+}
+
 func TestDownloadFileRejectsSHA1Mismatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("wrong")) }))
 	defer server.Close()
