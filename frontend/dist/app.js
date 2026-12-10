@@ -69,7 +69,7 @@ function renderInstances() {
     icon.className = 'instance-icon';
     icon.setAttribute('aria-hidden', 'true');
     const block = document.createElement('img');
-    block.src = './norvale-block.svg';
+    block.src = './assets/minecraft-crafting-table-front.png';
     block.alt = '';
     icon.append(block);
 
@@ -84,8 +84,11 @@ function renderInstances() {
 
     const check = document.createElement('span');
     check.className = 'instance-check';
-    check.textContent = instance.id === selectedID ? '✓' : '';
     check.setAttribute('aria-hidden', 'true');
+    const checkIcon = document.createElement('img');
+    checkIcon.src = instance.id === selectedID ? './assets/minecraft-checkbox-selected.png' : './assets/minecraft-checkbox.png';
+    checkIcon.alt = '';
+    check.append(checkIcon);
 
     item.append(icon, copy, check);
     item.addEventListener('click', async () => {

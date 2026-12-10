@@ -9,57 +9,69 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
+    <aside class="panel sidebar instances-panel" aria-labelledby="instancesHeading">
       <div class="brand">
-        <div class="logo" aria-hidden="true"><img src="./norvale-block.svg" alt="" /></div>
-        <div>
+        <img class="minecraft-logo" src="./assets/minecraft-logo.png" alt="Minecraft" />
+        <img class="minecraft-edition" src="./assets/minecraft-edition.png" alt="Java Edition" />
+        <div class="brand-copy">
           <h1>Norvale Launcher</h1>
-          <p>Minecraft: Java Edition · Offline-first</p>
+          <p>Offline-first Minecraft</p>
         </div>
       </div>
-      <div class="account-controls">
-        <label class="sr-only" for="accountSelect">Account</label>
-        <select id="accountSelect" aria-label="Account"></select>
-        <button id="accountsButton" type="button" class="secondary">Accounts</button>
+
+      <div class="sidebar-divider" aria-hidden="true"></div>
+
+      <div class="panel-heading">
+        <h2 id="instancesHeading">Instances</h2>
+        <button id="newInstanceButton" type="button" class="icon-button" title="Create instance" aria-label="Create instance">+</button>
       </div>
-    </header>
 
-    <main>
-      <section class="panel instances-panel" aria-labelledby="instancesHeading">
-        <div class="panel-heading">
-          <h2 id="instancesHeading">Instances</h2>
-          <button id="newInstanceButton" type="button" class="icon-button" title="Create instance" aria-label="Create instance">+</button>
+      <form id="createForm" class="create-form" hidden>
+        <label>Name
+          <input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" />
+        </label>
+        <label>Minecraft version
+          <select id="versionSelect" name="version" required></select>
+        </label>
+        <label>RAM <span class="muted">(MB)</span>
+          <input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required />
+        </label>
+        <label>Profile type
+          <select id="accountTypeSelect" name="accountType">
+            <option value="offline">Offline</option>
+            <option value="elyby">Ely.by</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="primary">Create</button>
+          <button id="cancelCreate" type="button" class="secondary">Cancel</button>
         </div>
+        <p id="versionHint" class="muted form-hint"></p>
+      </form>
 
-        <form id="createForm" class="create-form" hidden>
-          <label>Name
-            <input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" />
-          </label>
-          <label>Minecraft version
-            <select id="versionSelect" name="version" required></select>
-          </label>
-          <label>RAM <span class="muted">(MB)</span>
-            <input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required />
-          </label>
-          <label>Profile type
-            <select id="accountTypeSelect" name="accountType">
-              <option value="offline">Offline</option>
-              <option value="elyby">Ely.by</option>
-            </select>
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="primary">Create</button>
-            <button id="cancelCreate" type="button" class="secondary">Cancel</button>
-          </div>
-          <p id="versionHint" class="muted form-hint"></p>
-        </form>
+      <div id="instanceList" class="instance-list" aria-live="polite"></div>
+    </aside>
 
-        <div id="instanceList" class="instance-list" aria-live="polite"></div>
-      </section>
+    <div class="workspace">
+      <header class="topbar panel">
+        <div class="page-heading">
+          <p class="eyebrow">Minecraft: Java Edition</p>
+          <h2>Ready for adventure</h2>
+          <p class="muted">Choose a world, then press Play.</p>
+        </div>
+        <div class="account-controls">
+          <label class="sr-only" for="accountSelect">Account</label>
+          <select id="accountSelect" aria-label="Account"></select>
+          <button id="accountsButton" type="button" class="secondary">Accounts</button>
+        </div>
+      </header>
 
       <section class="panel launch-panel" aria-labelledby="selectedName">
         <div class="selected-heading">
-          <div>
+          <div class="instance-art" aria-hidden="true">
+            <img src="./assets/minecraft-crafting-table-front.png" alt="" />
+          </div>
+          <div class="selected-copy">
             <p class="eyebrow">Selected instance</p>
             <h2 id="selectedName">No instance</h2>
             <p id="selectedMeta" class="muted">Create an instance to get started.</p>
@@ -83,15 +95,15 @@
         </div>
         <p id="errorMessage" class="error" role="alert" hidden></p>
       </section>
-    </main>
 
-    <section class="panel console-panel" aria-labelledby="consoleHeading">
-      <div class="panel-heading console-heading">
-        <h2 id="consoleHeading">Live game log</h2>
-        <button id="clearLog" type="button" class="secondary small">Clear</button>
-      </div>
-      <pre id="logOutput" class="log-output" aria-live="polite" aria-label="Game console log"></pre>
-    </section>
+      <section class="panel console-panel" aria-labelledby="consoleHeading">
+        <div class="panel-heading console-heading">
+          <h2 id="consoleHeading">Live game log</h2>
+          <button id="clearLog" type="button" class="secondary small">Clear</button>
+        </div>
+        <pre id="logOutput" class="log-output" aria-live="polite" aria-label="Game console log"></pre>
+      </section>
+    </div>
   </div>
 
   <dialog id="accountsDialog" class="accounts-dialog">
