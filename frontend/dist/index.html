@@ -9,155 +9,177 @@
 </head>
 <body>
   <div class="app-frame">
-    <!-- Top bar: account | version + tabs | window controls -->
     <header class="topbar">
-      <div class="account-area">
-        <img class="account-avatar" src="./assets/minecraft-grass-block-top.png" alt="" />
-        <div class="account-text">
-          <div class="account-name">Nope_UI</div>
-          <div class="account-kind">Microsoft Account</div>
-        </div>
-      </div>
+      <button id="accountsButton" type="button" class="account-button" aria-label="Accounts">
+        <img id="accountAvatar" src="./assets/minecraft-grass-block-top.png" alt="" />
+        <span class="account-copy">
+          <strong id="accountName">Offline player</strong>
+          <small id="accountKind">Add a profile</small>
+        </span>
+        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
 
-      <div class="nav-center">
-        <div class="logo-block">
-          <img class="minecraft-logo" src="./assets/minecraft-logo.png" alt="Minecraft" />
-          <img class="minecraft-edition" src="./assets/minecraft-edition.png" alt="Java Edition" />
-        </div>
-        <div class="version-row">
-          <div class="version-pill">
-            <img class="version-icon" src="./assets/minecraft-diamond-ore.png" alt="" />
-            <span class="version-label">Latest Release</span>
-            <span class="version-id">1.20.4</span>
-          </div>
-        </div>
-        <div class="nav-tabs">
-          <a href="#" class="nav-tab active">Installations</a>
-          <a href="#" class="nav-tab">Realms</a>
-          <a href="#" class="nav-tab">Skins</a>
-          <a href="#" class="nav-tab">Patch Notes</a>
-        </div>
-      </div>
-
-      <div class="window-controls">
-        <button class="win-btn" aria-label="Minimize">&#x2014;</button>
-        <button class="win-btn" aria-label="Maximize">&#x25a1;</button>
-        <button class="win-btn close" aria-label="Close">&#xd7;</button>
-      </div>
+      <button id="settingsButton" type="button" class="settings-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 .1-2l2-1.5-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L14.9 4h-3.8l-.4 2.1a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2.1h3.8l.4-2.1a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/>
+        </svg>
+        <span>Settings</span>
+      </button>
     </header>
 
-    <div class="app-shell">
-      <!-- Left: instances -->
-      <aside class="panel sidebar" aria-labelledby="instancesHeading">
-        <div class="panel-heading">
-          <h2 id="instancesHeading">Instances</h2>
-          <button id="newInstanceButton" type="button" class="icon-button" title="Create instance" aria-label="Create instance">+</button>
+    <main class="launcher-stage" aria-label="Launcher">
+      <section class="logo-block" aria-labelledby="launchHeading">
+        <img class="minecraft-logo" src="./assets/minecraft-logo.png" alt="Minecraft" />
+        <img class="minecraft-edition" src="./assets/minecraft-edition.png" alt="Java Edition" />
+        <div class="instance-heading">
+          <h1 id="launchHeading">Choose an instance</h1>
+          <p id="launchCopy" class="muted">Create or select a world to get started.</p>
         </div>
+      </section>
 
+      <label class="version-pill">
+        <img class="version-icon" src="./assets/minecraft-diamond-ore.png" alt="" />
+        <span id="versionLabel" class="version-label">Minecraft</span>
+        <select id="launchVersionSelect" aria-label="Minecraft version"></select>
+      </label>
+
+      <div class="bottom-actions">
+        <button id="instanceManagerButton" type="button" class="side-action" aria-label="Instance manager" title="Instances">
+          <img src="./assets/minecraft-crafting-table-front.png" alt="" />
+          <span>Instances</span>
+        </button>
+
+        <button id="playButton" type="button" class="play-button" disabled>
+          <span class="play-icon" aria-hidden="true">▶</span>
+          Play
+        </button>
+
+        <button id="gameFolderButton" type="button" class="side-action" aria-label="Game folder" title="Open game folder">
+          <img src="./assets/minecraft-dirt.png" alt="" />
+          <span>Folder</span>
+        </button>
+      </div>
+
+      <button id="stopButton" type="button" class="secondary stop-button" hidden>Stop</button>
+
+      <div id="quickPlayButton" hidden></div><!-- compatibility hook retained; Play handles quick launch -->
+
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-label"><span id="progressMessage">Ready</span><span id="progressPercent"></span></div>
+        <progress id="progressBar" max="100" value="0"></progress>
+      </div>
+      <p id="errorMessage" class="error" role="alert" hidden></p>
+    </main>
+  </div>
+
+  <!-- Instance maker + manager -->
+  <dialog id="instanceDialog" class="mc-dialog instance-dialog">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">Instance maker</p><h2>Instances</h2></div>
+      <button id="closeInstances" type="button" class="icon-button" aria-label="Close">×</button>
+    </div>
+
+    <div class="dialog-grid">
+      <section class="instance-section">
+        <div class="section-heading"><h3>Your instances</h3><button id="newInstanceButton" type="button" class="icon-button" aria-label="Create instance" title="Create instance">+</button></div>
+        <div id="instanceList" class="instance-list" aria-live="polite"></div>
+      </section>
+
+      <section class="instance-section">
         <form id="createForm" class="create-form" hidden>
-          <label>Name
-            <input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" />
-          </label>
-          <label>Minecraft version
-            <select id="versionSelect" name="version" required></select>
-          </label>
-          <label>RAM <span class="muted">(MB)</span>
-            <input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required />
-          </label>
+          <label>Name<input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" /></label>
+          <label>Minecraft version<select id="versionSelect" name="version" required></select></label>
+          <label>RAM <span class="muted">(MB)</span><input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required /></label>
           <label>Profile type
-            <select id="accountTypeSelect" name="accountType">
-              <option value="offline">Offline</option>
-              <option value="elyby">Ely.by</option>
+            <select id="accountTypeSelect" name="accountType"><option value="offline">Offline</option><option value="elyby">Ely.by</option></select>
+          </label>
+          <label>Account<select id="instanceAccountSelect" name="accountID"><option value="">Automatic</option></select></label>
+          <label>Mod loader
+            <select id="modLoaderSelect" name="modLoader">
+              <option value="vanilla">Vanilla</option>
+              <option value="fabric">Fabric</option>
+              <option value="quilt">Quilt</option>
             </select>
           </label>
-          <div class="form-actions">
-            <button type="submit" class="primary">Create</button>
-            <button id="cancelCreate" type="button" class="secondary">Cancel</button>
-          </div>
+          <label>Loader version <span class="muted">(optional)</span><input id="modLoaderVersionInput" name="modLoaderVersion" type="text" maxlength="128" placeholder="Automatic" autocomplete="off" /></label>
+          <label class="wide-field">Custom game path <span class="muted">(optional)</span>
+            <span class="path-input"><input id="instanceGamePath" name="gamePath" type="text" placeholder="Isolated per instance" autocomplete="off" /><button id="browseGamePath" type="button" class="secondary small">Browse</button></span>
+          </label>
+          <div class="form-actions"><button type="submit" class="primary">Create</button><button id="cancelCreate" type="button" class="secondary">Cancel</button></div>
           <p id="versionHint" class="muted form-hint"></p>
         </form>
 
-        <div id="instanceList" class="instance-list" aria-live="polite"></div>
-      </aside>
+        <div class="instance-details">
+          <h3>Selected instance</h3>
+          <dl>
+            <div><dt>Game directory</dt><dd id="gamePathDisplay">Isolated per instance</dd></div>
+            <div><dt>Profile</dt><dd id="profileDisplay">Offline</dd></div>
+            <div><dt>Memory</dt><dd id="memoryDisplay">—</dd></div>
+            <div><dt>Mod loader</dt><dd id="modLoaderDisplay">Vanilla</dd></div>
+          </dl>
+          <label>Mod loader
+            <select id="launchModLoaderSelect"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option></select>
+          </label>
+          <label>Loader version <input id="launchModLoaderVersion" type="text" maxlength="128" placeholder="Automatic" autocomplete="off" /></label>
+          <button id="applyModLoader" type="button" class="secondary small">Apply loader</button>
 
-      <!-- Right: launch -->
-      <section class="panel launch-panel" aria-labelledby="launchHeading">
-        <div class="hero">
-          <div class="hero-art" aria-hidden="true">
-            <img src="./assets/minecraft-crafting-table-front.png" alt="" />
-          </div>
-          <div class="hero-copy">
-            <h1 id="launchHeading">Ready to play?</h1>
-            <p id="launchCopy" class="muted">Choose an instance below, then press Play.</p>
-          </div>
-        </div>
-
-        <div class="launch-controls">
-          <div class="version-selector">
-            <div class="version-label-text">Version</div>
-            <select id="launchVersionSelect" class="version-select"></select>
-          </div>
-          <div class="play-row">
-            <button id="playButton" type="button" class="play-button" disabled>
-              <span aria-hidden="true">▶</span> Play
-            </button>
-            <button id="stopButton" type="button" class="secondary" hidden>Stop</button>
-          </div>
-        </div>
-
-        <div class="progress-wrap" aria-live="polite">
-          <div class="progress-label">
-            <span id="progressMessage">Ready</span>
-            <span id="progressPercent"></span>
-          </div>
-          <progress id="progressBar" max="100" value="0"></progress>
-        </div>
-        <p id="errorMessage" class="error" role="alert" hidden></p>
-
-        <div class="news">
-          <h3>News</h3>
-          <div id="newsList" class="news-list">
-            <div class="news-item"><span class="news-dot"></span> Norvale Launcher ready.</div>
-          </div>
+          <details id="gamePathEditor" class="path-editor">
+            <summary>Change custom game directory</summary>
+            <label>Game directory<span class="path-input"><input id="launchGamePath" type="text" placeholder="Empty = isolated" autocomplete="off" /><button id="browseLaunchGamePath" type="button" class="secondary small">Browse</button></span></label>
+            <div class="form-actions"><button id="applyGamePath" type="button" class="primary small">Apply</button><button id="resetGamePath" type="button" class="secondary small">Use isolated</button></div>
+          </details>
         </div>
       </section>
     </div>
+  </dialog>
 
-    <!-- Accounts dialog -->
-    <dialog id="accountsDialog" class="accounts-dialog">
-      <div class="dialog-heading">
-        <div>
-          <h2>Accounts</h2>
-          <p class="muted">Offline profiles work without internet. Ely.by uses authlib-injector.</p>
-        </div>
-        <button id="closeAccounts" type="button" class="icon-button" aria-label="Close">×</button>
+  <!-- Settings + other views -->
+  <dialog id="settingsDialog" class="mc-dialog settings-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">Norvale Launcher</p><h2>Settings</h2></div><button id="closeSettings" type="button" class="icon-button" aria-label="Close">×</button></div>
+    <div class="settings-layout">
+      <nav class="nav-tabs" role="tablist" aria-label="Settings views">
+        <button type="button" class="nav-tab active" data-view="installations" role="tab">Installations</button>
+        <button type="button" class="nav-tab" data-view="realms" role="tab">Realms</button>
+        <button type="button" class="nav-tab" data-view="skins" role="tab">Skins</button>
+        <button type="button" class="nav-tab" data-view="patchNotes" role="tab">Patch Notes</button>
+        <button type="button" class="nav-tab" data-view="wallpaper" role="tab">Wallpaper</button>
+        <button type="button" class="nav-tab" data-view="console" role="tab">Console</button>
+      </nav>
+
+      <div class="settings-content">
+        <section id="auxiliaryPanel" class="auxiliary-panel" hidden>
+          <div class="panel-heading"><h2 id="auxiliaryTitle">Patch Notes</h2><span id="auxiliaryCount" class="muted"></span></div>
+          <div id="auxiliaryContent" class="auxiliary-content"></div>
+        </section>
+
+        <section id="wallpaperPanel" class="wallpaper-panel" hidden>
+          <h3>Minecraft wallpapers</h3><p class="muted">Original Mojang wallpapers · automatic light/dark contrast</p><div id="wallpaperGrid" class="wallpaper-grid"></div>
+        </section>
+
+        <section id="consolePanel" class="console-panel" hidden>
+          <div class="panel-heading console-heading"><h2 id="consoleHeading">Live game log</h2><div class="console-actions"><span id="logCount" class="muted">0 lines</span><button id="clearLog" type="button" class="secondary small">Clear</button></div></div>
+          <pre id="logOutput" class="log-output" aria-live="polite">Waiting for launcher and Minecraft output…</pre>
+        </section>
+
+        <section id="settingsHome" class="settings-home">
+          <h3>Launcher</h3><p class="muted">Choose a wallpaper, inspect saved worlds, profiles, patches, console output, instance paths, RAM, Java launching, and mod loader profiles.</p>
+          <div class="settings-cards"><button type="button" class="nav-tab" data-view="wallpaper">Wallpaper</button><button type="button" class="nav-tab" data-view="skins">Profiles</button><button type="button" class="nav-tab" data-view="console">Console</button></div>
+
+        </section>
       </div>
+    </div>
+  </dialog>
 
-      <div class="account-forms">
-        <form id="offlineForm" class="account-form">
-          <h3>Offline profile</h3>
-          <label>Username
-            <input id="offlineUsername" type="text" maxlength="32" required placeholder="Player" autocomplete="username" />
-          </label>
-          <button type="submit" class="primary">Add offline</button>
-        </form>
-
-        <form id="elybyForm" class="account-form">
-          <h3>Ely.by profile</h3>
-          <label>Username or email
-            <input id="elybyUsername" type="text" required maxlength="320" autocomplete="username" />
-          </label>
-          <label>Password
-            <input id="elybyPassword" type="password" required autocomplete="current-password" />
-          </label>
-          <button type="submit" class="primary">Log in with Ely.by</button>
-          <p id="elybyError" class="error" role="alert" hidden></p>
-        </form>
-      </div>
-
-      <div id="accountList" class="account-list"></div>
-    </dialog>
-  </div>
+  <!-- Accounts -->
+  <dialog id="accountsDialog" class="mc-dialog accounts-dialog">
+    <div class="dialog-heading"><div><h2>Accounts</h2><p class="muted">Offline profiles work without internet. Ely.by uses authlib-injector.</p></div><button id="closeAccounts" type="button" class="icon-button" aria-label="Close">×</button></div>
+    <label class="account-picker">Active profile<select id="accountSelect"></select></label>
+    <div class="account-forms">
+      <form id="offlineForm" class="account-form"><h3>Offline profile</h3><label>Username<input id="offlineUsername" type="text" maxlength="32" required placeholder="Player" autocomplete="username" /></label><button type="submit" class="primary">Add offline</button></form>
+      <form id="elybyForm" class="account-form"><h3>Ely.by profile</h3><label>Username or email<input id="elybyUsername" type="text" required maxlength="320" autocomplete="username" /></label><label>Password<input id="elybyPassword" type="password" required autocomplete="current-password" /></label><p class="form-hint muted">With 2FA, use <code>password:token</code>.</p><button type="submit" class="primary">Log in with Ely.by</button><p id="elybyError" class="error" role="alert" hidden></p></form>
+    </div>
+    <div id="accountList" class="account-list"></div>
+  </dialog>
 
   <script type="module" src="./app.js"></script>
 </body>

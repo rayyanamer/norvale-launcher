@@ -177,13 +177,21 @@ func (s *Service) instanceGameDir(id string) (string, error) {
 		return "", err
 	}
 	gameDir := filepath.Join(root, "minecraft")
-	if err := os.MkdirAll(gameDir, 0o755); err != nil {
-		return "", err
-	}
-	for _, folder := range []string{"mods", "saves", "resourcepacks", "screenshots", "shaderpacks", "logs", "config"} {
-		if err := os.MkdirAll(filepath.Join(gameDir, folder), 0o755); err != nil {
+
+	s.mu.Lock()
+	instance, ok := s.findInstanceLocked(id)
+	s.mu.Unlock()
+	if ok && strings.TrimSpace(instance.GamePath) != "" {
+		customPath, err := validateGamePath(instance.GamePath)
+		if err != nil {
 			return "", err
 		}
+		if customPath != "" {
+			gameDir = customPath
+		}
+	}
+	if err := ensureGameDirectory(gameDir); err != nil {
+		return "", err
 	}
 	return gameDir, nil
 }
@@ -241,19 +249,47 @@ func (s *Service) CreateInstance(request CreateInstanceRequest) (Instance, error
 	if !validAccountType(accountType) {
 		return Instance{}, fmt.Errorf("account type must be offline or elyby")
 	}
+	modLoader := normalizeModLoader(request.ModLoader)
+	if !validModLoader(modLoader) {
+		return Instance{}, fmt.Errorf("unsupported mod loader")
+	}
+	modLoaderVersion, err := validateModLoaderVersion(request.ModLoaderVersion)
+	if err != nil {
+		return Instance{}, err
+	}
+	if modLoader == ModLoaderVanilla {
+		modLoaderVersion = ""
+	}
+	gamePath, err := validateGamePath(request.GamePath)
+	if err != nil {
+		return Instance{}, err
+	}
 
 	id := safeSlug(name) + "-" + newUUID()[:8]
 	instance := Instance{
-		ID:          id,
-		Name:        name,
-		Version:     version,
-		RAM:         clampRAM(request.RAM),
-		AccountType: accountType,
-		AccountID:   strings.TrimSpace(request.AccountID),
-		CreatedAt:   time.Now().UTC(),
+		ID:               id,
+		Name:             name,
+		Version:          version,
+		RAM:              clampRAM(request.RAM),
+		AccountType:      accountType,
+		AccountID:        strings.TrimSpace(request.AccountID),
+		GamePath:         gamePath,
+		ModLoader:        modLoader,
+		ModLoaderVersion: modLoaderVersion,
+		CreatedAt:        time.Now().UTC(),
 	}
-	if _, err := s.instanceGameDir(id); err != nil {
-		return Instance{}, err
+	if gamePath != "" {
+		if err := ensureGameDirectory(gamePath); err != nil {
+			return Instance{}, err
+		}
+	} else {
+		root, err := s.instanceRoot(id)
+		if err != nil {
+			return Instance{}, err
+		}
+		if err := ensureGameDirectory(filepath.Join(root, "minecraft")); err != nil {
+			return Instance{}, err
+		}
 	}
 
 	s.mu.Lock()
@@ -324,6 +360,71 @@ func (s *Service) UpdateInstance(request UpdateInstanceRequest) (Instance, error
 	return Instance{}, fmt.Errorf("instance not found")
 }
 
+func (s *Service) SetInstanceModLoader(instanceID, loader, loaderVersion string) (Instance, error) {
+	loader = normalizeModLoader(loader)
+	if !validModLoader(loader) {
+		return Instance{}, fmt.Errorf("unsupported mod loader")
+	}
+	loaderVersion, err := validateModLoaderVersion(loaderVersion)
+	if err != nil {
+		return Instance{}, err
+	}
+	if loader == ModLoaderVanilla {
+		loaderVersion = ""
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.state.Instances {
+		if s.state.Instances[i].ID != instanceID {
+			continue
+		}
+		s.state.Instances[i].ModLoader = loader
+		s.state.Instances[i].ModLoaderVersion = loaderVersion
+		if err := s.saveLocked(); err != nil {
+			return Instance{}, err
+		}
+		s.emitEvent(EventInstances, s.listInstancesUnlocked())
+		return s.state.Instances[i], nil
+	}
+	return Instance{}, fmt.Errorf("instance not found")
+}
+
+func (s *Service) SetInstanceGamePath(instanceID, gamePath string) (Instance, error) {
+	gamePath, err := validateGamePath(gamePath)
+	if err != nil {
+		return Instance{}, err
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.state.Instances {
+		if s.state.Instances[i].ID != instanceID {
+			continue
+		}
+		if gamePath != "" {
+			if err := ensureGameDirectory(gamePath); err != nil {
+				return Instance{}, err
+			}
+		} else {
+			root, err := s.instanceRoot(instanceID)
+			if err != nil {
+				return Instance{}, err
+			}
+			if err := ensureGameDirectory(filepath.Join(root, "minecraft")); err != nil {
+				return Instance{}, err
+			}
+		}
+		s.state.Instances[i].GamePath = gamePath
+		if err := s.saveLocked(); err != nil {
+			return Instance{}, err
+		}
+		s.emitEvent(EventInstances, s.listInstancesUnlocked())
+		return s.state.Instances[i], nil
+	}
+	return Instance{}, fmt.Errorf("instance not found")
+}
+
 func (s *Service) SelectInstance(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -335,6 +436,31 @@ func (s *Service) SelectInstance(id string) error {
 		return err
 	}
 	s.emitEvent(EventInstances, s.listInstancesUnlocked())
+	return nil
+}
+
+func (s *Service) ListWallpapers() []Wallpaper { return ListWallpapers() }
+
+func (s *Service) GetWallpaper() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !wallpaperExists(s.state.Wallpaper) {
+		return DefaultWallpaper
+	}
+	return s.state.Wallpaper
+}
+
+func (s *Service) SetWallpaper(id string) error {
+	if err := validateWallpaper(id); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.state.Wallpaper = id
+	if err := s.saveLocked(); err != nil {
+		return err
+	}
+	s.emitEvent(EventStatus, Progress{Phase: "idle", Message: "Wallpaper updated", Percent: 100})
 	return nil
 }
 
@@ -588,6 +714,28 @@ func (s *Service) sessionForInstance(instance Instance) Session {
 		return OfflineSession(instance.Name)
 	}
 	return SessionFromAccount(*chosen)
+}
+
+func (s *Service) OpenGameFolder(instanceID string) error {
+	if strings.TrimSpace(instanceID) == "" {
+		s.mu.Lock()
+		instanceID = s.state.SelectedInstanceID
+		if instanceID == "" && len(s.state.Instances) > 0 {
+			instanceID = s.state.Instances[0].ID
+		}
+		s.mu.Unlock()
+	}
+	if instanceID == "" {
+		return fmt.Errorf("create or select an instance first")
+	}
+	gameDir, err := s.instanceGameDir(instanceID)
+	if err != nil {
+		return err
+	}
+	if err := openDirectory(gameDir); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (s *Service) Play(instanceID string) error {

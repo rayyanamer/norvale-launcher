@@ -1,440 +1,71 @@
+@font-face { font-family: "Minecraft"; src: url("./assets/minecraft-regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecraft"; src: url("./assets/minecraft-bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+
 :root {
   color-scheme: light dark;
-  --bg: #1b1a2e;
-  --bg-panel: rgba(20, 18, 34, 0.62);
-  --bg-panel-strong: rgba(28, 26, 46, 0.72);
-  --text: #f3f2f7;
-  --text-dim: #b9b7c6;
-  --muted: #8a8798;
-  --border: rgba(126, 116, 148, 0.45);
-  --border-strong: rgba(174, 162, 212, 0.55);
-  --accent: #4caf50;
-  --accent-hover: #66bb6a;
-  --accent-soft: rgba(76, 175, 80, 0.14);
-  --accent-contrast: #ffffff;
-  --danger: #e57373;
-  --danger-soft: rgba(229, 115, 115, 0.14);
-  --stone: #8a8476;
-  --dirt: #8b6548;
-  --grass: #557d3d;
-  --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  --radius: 14px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  --bg:#17191c; --panel:rgba(20,22,25,.86); --panel-strong:rgba(31,34,39,.94); --panel-soft:rgba(255,255,255,.06);
+  --text:#f4f4ef; --text-dim:#d2d3cd; --muted:#a7aaa2; --border:rgba(205,207,196,.22); --border-strong:rgba(232,233,223,.38);
+  --accent:#6f9d4b; --accent-hover:#82b45c; --accent-soft:rgba(111,157,75,.18); --accent-contrast:#fff;
+  --danger:#e48478; --page-overlay:rgba(12,14,17,.58); --shadow:0 20px 50px rgba(0,0,0,.42); --radius:8px;
+  font-family:"Minecraft",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-synthesis:none; text-rendering:optimizeLegibility; font-size:14px;
 }
+@media(prefers-color-scheme:light){:root{
+  --bg:#ece9e0;--panel:rgba(249,247,239,.88);--panel-strong:rgba(255,253,246,.95);--panel-soft:rgba(44,48,38,.06);--text:#272a22;--text-dim:#484c42;--muted:#6b6d60;--border:rgba(48,50,42,.22);--border-strong:rgba(48,50,42,.38);--accent:#557d3d;--accent-hover:#446a30;--accent-soft:rgba(85,125,61,.14);--accent-contrast:#fff;--danger:#a53a2c;--page-overlay:rgba(240,237,228,.58);--shadow:0 20px 50px rgba(52,48,37,.16);
+}}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12101c;
-    --bg-panel: rgba(12, 10, 20, 0.62);
-    --bg-panel-strong: rgba(18, 16, 28, 0.75);
-    --text: #eae9f1;
-    --text-dim: #c9c7d6;
-    --muted: #8e8c9e;
-    --border: rgba(90, 84, 120, 0.5);
-    --border-strong: rgba(142, 134, 182, 0.6);
-    --accent: #4caf50;
-    --accent-hover: #66bb6a;
-    --accent-soft: rgba(76, 175, 80, 0.12);
-    --accent-contrast: #ffffff;
-    --danger: #e57373;
-    --danger-soft: rgba(229, 115, 115, 0.12);
-    --stone: #777164;
-    --dirt: #76543e;
-    --grass: #86ae68;
-    --shadow: 0 22px 56px rgba(0, 0, 0, 0.6);
-  }
-}
+*{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}
+body{min-height:100vh;background-image:linear-gradient(var(--page-overlay),var(--page-overlay)),var(--wallpaper-image,url("./assets/minecraft-java-wallpaper.png"));background-position:center;background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
+button,input,select{font:inherit;color:inherit} button{cursor:pointer} button:disabled{cursor:not-allowed;opacity:.5} img{max-width:100%} [hidden]{display:none!important}
+input,select{width:100%;background:var(--panel-soft);border:1px solid var(--border);border-radius:5px;padding:8px 10px;outline:none;color:var(--text)}
+input::placeholder{color:var(--muted);opacity:.8} input:focus,select:focus,button:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);outline:none}
+label{display:grid;gap:5px;color:var(--muted);font-size:.78rem;min-width:0} code{color:var(--text-dim)}
 
-* { box-sizing: border-box; }
+.app-frame{width:100vw;height:100vh;min-width:0;overflow:hidden} html,body,.app-frame{max-width:100%;max-height:100%}
+.app-frame{display:grid;grid-template-rows:58px minmax(0,1fr)}
 
-html { background: var(--bg); color: var(--text); }
+/* Native title bar remains outside app; app topbar only has Account + Settings. */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 18px;background:linear-gradient(180deg,rgba(0,0,0,.36),rgba(0,0,0,.12));border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.account-button,.settings-button{display:flex;align-items:center;gap:9px;min-width:0;height:40px;padding:4px 11px;border-radius:6px;border:1px solid var(--border);background:var(--panel);box-shadow:inset 0 1px rgba(255,255,255,.05);color:var(--text)}
+.account-button{max-width:300px}.account-button:hover,.settings-button:hover{border-color:var(--border-strong);background:var(--panel-strong)}
+.account-button img{width:26px;height:26px;object-fit:cover;image-rendering:pixelated;flex:0 0 auto} .account-copy{display:grid;gap:1px;min-width:0;text-align:left} .account-copy strong{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .account-copy small{font-size:.65rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chevron{width:14px;height:14px;flex:0 0 auto}
+.settings-button{margin-left:auto}.settings-button svg{width:19px;height:19px;flex:0 0 auto}.settings-button span{font-size:.78rem}
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(1200px 600px at 50% -10%, rgba(96, 64, 200, 0.28), transparent 60%),
-    url("./assets/minecraft-panorama-light.png");
-  background-position: center top, center center;
-  background-size: cover, cover;
-  background-repeat: no-repeat, no-repeat;
-  background-attachment: fixed, fixed;
-  color: var(--text);
-}
+/* Spacious centered launcher. */
+.launcher-stage{width:min(780px,calc(100vw - 80px));height:calc(100vh - 58px);margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;justify-items:center;padding:22px 0 24px;min-width:0}
+.logo-block{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;width:100%;padding-top:8px}
+.minecraft-logo{display:block;width:min(330px,42vw);height:auto;max-height:100px;object-fit:contain;image-rendering:pixelated}
+.minecraft-edition{display:block;width:min(245px,30vw);height:auto;max-height:42px;object-fit:contain;image-rendering:pixelated;margin-top:-4px}
+.instance-heading{text-align:center;margin-top:14px;max-width:680px;min-width:0}.instance-heading h1{margin:0;font-size:1.18rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.instance-heading p{margin:5px 0 0;font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.version-pill{display:flex;align-items:center;gap:7px;max-width:460px;width:min(460px,80vw);padding:5px 10px;margin:12px 0;border-radius:5px;background:var(--panel);border:1px solid var(--border);color:var(--muted);min-width:0}.version-pill select{border:0;background:transparent;padding:4px;color:var(--text);flex:1;min-width:0}.version-label{white-space:nowrap;font-size:.72rem}.version-icon{width:14px;height:14px;image-rendering:pixelated;flex:0 0 auto}
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background-image:
-      radial-gradient(1200px 600px at 50% -10%, rgba(96, 64, 200, 0.34), transparent 60%),
-      url("./assets/minecraft-panorama-dark.png");
-  }
-}
+.bottom-actions{display:grid;grid-template-columns:minmax(88px,1fr) minmax(210px,auto) minmax(88px,1fr);align-items:center;gap:22px;width:min(650px,calc(100vw - 80px));margin-top:10px}
+.side-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:82px;height:72px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text-dim);box-shadow:inset 0 1px rgba(255,255,255,.04);font-size:.68rem}.side-action:hover{background:var(--panel-strong);border-color:var(--accent);color:var(--text)}.side-action img{width:27px;height:27px;image-rendering:pixelated}
+.play-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:210px;height:54px;padding:7px 30px;border:2px solid transparent;border-image-source:url("./assets/minecraft-button.png");border-image-slice:2 fill;border-image-width:2px;border-image-repeat:stretch;background:transparent;color:#fff;font-weight:700;font-size:1.08rem;text-shadow:1px 1px #2b2b2b;letter-spacing:.02em}.play-button:hover:not(:disabled){border-image-source:url("./assets/minecraft-button-highlighted.png")}.play-button:disabled{border-image-source:url("./assets/minecraft-button-disabled.png");color:#aaa;text-shadow:1px 1px #222}.play-button .play-icon{font-size:.72rem}
+.stop-button{margin-top:7px;height:30px;padding:4px 14px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.72rem}.stop-button:hover{border-color:var(--danger);color:var(--danger)}
 
-button, input, select { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.55; }
+.progress-wrap{width:min(520px,calc(100vw - 100px));margin-top:12px;min-width:0}.progress-label{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.68rem;margin-bottom:5px}.progress-label span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} progress{width:100%;height:5px;border:0;border-radius:99px;overflow:hidden;background:var(--panel-soft)}progress::-webkit-progress-bar{background:var(--panel-soft)}progress::-webkit-progress-value{background:var(--accent);border-radius:99px}progress::-moz-progress-bar{background:var(--accent)}
+.error{color:var(--danger);font-size:.74rem;margin:8px 0 0;max-width:600px;text-align:center;overflow-wrap:anywhere}
 
-/* ============ Frame ============ */
-.app-frame {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: 100vh;
-  gap: 0;
-}
+/* Shared polished dialogs. */
+.mc-dialog{color:var(--text);background:var(--panel-strong);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;backdrop-filter:blur(14px)}.mc-dialog::backdrop{background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.dialog-heading h2{margin:0;font-size:1rem}.eyebrow{margin:0 0 3px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.62rem}.muted{color:var(--muted)}.small{padding:5px 9px;font-size:.7rem}.primary,.secondary,.icon-button{border-radius:5px;border:1px solid var(--border);padding:7px 11px;font-weight:600}.primary{background:var(--accent);color:var(--accent-contrast);border-color:transparent}.primary:hover{background:var(--accent-hover)}.secondary{background:var(--panel-soft);color:var(--text)}.secondary:hover{border-color:var(--border-strong)}.icon-button{width:30px;height:30px;padding:0;background:var(--panel-soft);color:var(--muted);flex:0 0 auto}.icon-button:hover{color:var(--text);border-color:var(--accent)}
+.form-actions{display:flex;gap:7px}.form-actions button{flex:1}.form-hint{margin:0;font-size:.7rem;overflow-wrap:anywhere}
 
-/* ============ Top bar ============ */
-.topbar {
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 24px;
-  background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0));
-  border-bottom: 1px solid var(--border);
-}
+.instance-dialog{width:min(980px,calc(100vw - 32px));height:min(690px,calc(100vh - 32px))}.dialog-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;min-height:0}.instance-section{min-width:0;padding:12px;background:var(--panel-soft);border:1px solid var(--border);border-radius:7px;overflow-y:auto}.instance-section h3{margin:0;font-size:.82rem}.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.instance-list{display:grid;gap:5px;margin-top:9px}.instance-list>p{color:var(--muted);font-size:.78rem;margin:8px}.instance-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);text-align:left}.instance-item:hover{background:var(--panel-soft)}.instance-item.selected{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}.instance-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:4px;background:var(--panel);flex:0 0 auto}.instance-icon img{width:22px;height:22px;image-rendering:pixelated}.instance-copy{display:grid;gap:2px;min-width:0;flex:1}.instance-copy strong{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.instance-copy small{font-size:.64rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.instance-check{width:17px;height:17px;display:grid;place-items:center}.instance-check img{width:15px;height:15px;image-rendering:pixelated}
+.create-form{display:grid;gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}.create-form[hidden]{display:none}.wide-field{min-width:0}.path-input{display:flex;gap:5px;min-width:0}.path-input input{flex:1;min-width:0}.path-input .small{white-space:nowrap}
+.instance-details{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:grid;gap:8px}.instance-details h3{margin-bottom:3px}.instance-details dl{display:grid;gap:4px;margin:0 0 4px}.instance-details dl>div{display:grid;grid-template-columns:105px minmax(0,1fr);gap:8px}.instance-details dt{color:var(--muted);font-size:.68rem}.instance-details dd{margin:0;font-size:.68rem;color:var(--text-dim);overflow-wrap:anywhere}.path-editor{margin-top:4px}.path-editor summary{cursor:pointer;color:var(--accent);font-size:.72rem;margin-bottom:8px}.path-editor .form-actions{margin-top:8px}
 
-.account-area { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.account-avatar {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  object-fit: cover;
-  flex: 0 0 auto;
-}
-.account-text { min-width: 0; }
-.account-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.account-kind { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings-dialog{width:min(900px,calc(100vw - 32px));height:min(650px,calc(100vh - 32px))}.settings-layout{display:grid;grid-template-columns:175px minmax(0,1fr);gap:14px;min-height:0;height:calc(100% - 54px)}.nav-tabs{display:flex;flex-direction:column;gap:5px;padding:4px}.nav-tab{border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);padding:9px;text-align:left;font-size:.76rem}.nav-tab:hover{background:var(--panel-soft);color:var(--text)}.nav-tab.active{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}.settings-content{min-width:0;overflow-y:auto;padding-right:3px}.settings-home{display:grid;gap:12px;align-content:start}.settings-home h3{margin:0}.settings-cards{display:flex;gap:7px;flex-wrap:wrap}.settings-cards .nav-tab{border:1px solid var(--border);background:var(--panel-soft)}.auxiliary-panel{min-width:0}.auxiliary-panel .panel-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}.auxiliary-panel h2{margin:0;font-size:.9rem}.auxiliary-content{display:grid;gap:8px}.auxiliary-note{padding:12px;border-radius:7px;background:var(--accent-soft);border:1px solid var(--border);margin-bottom:5px}.auxiliary-note p{margin:5px 0 0;color:var(--muted);font-size:.76rem}.auxiliary-row{display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--panel-soft);color:var(--text);text-align:left}.auxiliary-row small{color:var(--muted)}.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 12px}.skin-card{display:grid;place-items:center;gap:5px;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--panel-soft);color:var(--text)}.skin-card.selected{border-color:var(--accent);background:var(--accent-soft)}.skin-card img,.skin-placeholder{width:58px;height:58px;object-fit:contain;image-rendering:pixelated}.skin-placeholder{display:grid;place-items:center;background:var(--panel);color:var(--muted);font-weight:700}.skin-card small{color:var(--muted)}.patch-note{padding:11px;border:1px solid var(--border);border-radius:7px;background:var(--panel-soft)}.patch-note h3{margin:0 0 5px;font-size:.82rem}.patch-note p{margin:0 0 6px;color:var(--text-dim);font-size:.74rem}.account-empty{color:var(--muted);font-size:.76rem;padding:12px;text-align:center}
 
-.nav-center { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1; }
+/* Wallpaper selection. */
+.wallpaper-panel h3{margin:0 0 4px;font-size:.86rem}.wallpaper-panel>p{margin:0 0 12px;font-size:.72rem}.wallpaper-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.wallpaper-choice{display:grid;gap:5px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--panel-soft);color:var(--muted);text-align:left;min-width:0}.wallpaper-choice:hover{border-color:var(--border-strong);color:var(--text)}.wallpaper-choice.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}.wallpaper-choice img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}.wallpaper-choice span{font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.logo-block { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.minecraft-logo {
-  display: block;
-  width: min(150px, 100%);
-  height: 44px;
-  object-fit: contain;
-  object-position: left center;
-  image-rendering: pixelated;
-}
-.minecraft-edition {
-  display: block;
-  width: min(112px, 100%);
-  height: 19px;
-  object-fit: contain;
-  object-position: left center;
-  image-rendering: pixelated;
-}
+/* Console. */
+.console-panel .panel-heading{margin-bottom:9px}.console-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.console-heading h2{margin:0;font-size:.85rem}.console-actions{display:flex;align-items:center;gap:9px}.log-output{height:min(430px,calc(100vh - 180px));margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:6px;background:rgba(0,0,0,.26);border:1px solid var(--border);color:var(--text-dim);font-family:Consolas,"SFMono-Regular",monospace;font-size:.7rem;line-height:1.5}
 
-.version-row { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.version-pill {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  font-size: 0.78rem;
-  color: var(--text-dim);
-}
-.version-icon {
-  width: 14px; height: 14px;
-  image-rendering: pixelated;
-  border: 1px solid rgba(0,0,0,0.25);
-  background: var(--bg-panel-strong);
-  border-radius: 2px;
-}
-.version-label { white-space: nowrap; font-weight: 600; }
-.version-id { white-space: nowrap; color: var(--muted); font-size: 0.72rem; }
+/* Accounts. */
+.accounts-dialog{width:min(720px,calc(100vw - 32px))}.account-picker{margin-bottom:12px}.account-forms{display:grid;grid-template-columns:1fr 1fr;gap:12px}.account-form{display:grid;gap:8px;align-content:start;padding:12px;background:var(--panel-soft);border:1px solid var(--border);border-radius:7px}.account-form h3{margin:0;font-size:.82rem}.account-form button{margin-top:3px}.account-list{display:grid;gap:6px;margin-top:12px}.account-row{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--border);border-radius:6px}.account-row.selected{border-color:var(--accent);background:var(--accent-soft)}.account-row button{margin-left:auto}.account-name{min-width:0;flex:1}.account-name strong,.account-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-name small{color:var(--muted);margin-top:2px}.skin{width:32px;height:32px;image-rendering:pixelated;border-radius:4px;background:var(--panel-soft);object-fit:contain}.account-row .small{margin-left:4px}
 
-.nav-tabs { display: flex; gap: 14px; flex: 0 0 auto; }
-.nav-tab {
-  font-size: 0.82rem;
-  color: var(--muted);
-  text-decoration: none;
-  padding: 6px 2px;
-  border-bottom: 2px solid transparent;
-  white-space: nowrap;
-}
-.nav-tab:hover { color: var(--text-dim); }
-.nav-tab.active { color: var(--text); border-bottom-color: var(--accent); }
-
-.window-controls { display: flex; gap: 6px; flex: 0 0 auto; }
-.win-btn {
-  width: 32px; height: 32px;
-  border-radius: 7px;
-  border: none;
-  background: transparent;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  line-height: 1;
-}
-.win-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
-.win-btn.close:hover { background: rgba(229, 115, 115, 0.18); color: var(--danger); }
-
-/* ============ Shell ============ */
-.app-shell {
-  display: grid;
-  grid-template-columns: minmax(300px, 0.42fr) minmax(0, 0.58fr);
-  gap: 18px;
-  padding: 22px 24px 30px;
-  min-height: 0;
-}
-
-.panel {
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-.instances-panel { display: flex; flex-direction: column; min-width: 0; }
-.launch-panel { display: flex; flex-direction: column; min-width: 0; }
-
-.panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-  padding: 16px 18px 0;
-}
-
-h2, h3 { margin: 0; letter-spacing: -0.02em; }
-h2 { font-size: 1rem; }
-h3 { font-size: 0.92rem; margin-bottom: 12px; }
-
-.panel-heading h2::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  margin-right: 7px;
-  border-radius: 2px;
-  background-image: url("./assets/minecraft-grass-block-top.png");
-  background-size: cover;
-  image-rendering: pixelated;
-  vertical-align: -2px;
-}
-
-.muted { color: var(--muted); }
-.eyebrow { color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; font-size: 0.68rem; margin: 0 0 5px; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-
-/* Controls */
-.primary, .secondary, .icon-button, .play-button {
-  border-radius: 9px;
-  border: 1px solid transparent;
-  padding: 10px 16px;
-  font-weight: 700;
-  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
-}
-
-.primary, .play-button { background: var(--accent); color: var(--accent-contrast); }
-.primary:hover:not(:disabled), .play-button:hover:not(:disabled) { background: var(--accent-hover); }
-.primary:active:not(:disabled), .play-button:active:not(:disabled) { transform: translateY(1px); }
-.secondary { background: var(--bg-panel-strong); color: var(--text); border-color: var(--border); }
-.secondary:hover:not(:disabled) { border-color: var(--border-strong); background: rgba(174,162,212,0.12); }
-.small { padding: 6px 10px; font-size: 0.78rem; }
-.icon-button { width: 30px; height: 30px; padding: 0; background: var(--bg-panel-strong); border-color: var(--border); color: var(--muted); }
-.icon-button:hover { color: var(--text); border-color: var(--border-strong); }
-
-input, select {
-  width: 100%;
-  color: var(--text);
-  background: rgba(24, 22, 42, 0.55);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 10px 12px;
-  outline: none;
-}
-
-input::placeholder { color: var(--muted); opacity: 0.75; }
-
-input:focus, select:focus, button:focus-visible {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
-  outline: none;
-}
-
-/* Create form */
-.create-form {
-  display: grid;
-  gap: 11px;
-  margin-bottom: 16px;
-  padding: 16px 18px;
-  background: rgba(24, 22, 42, 0.45);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.create-form[hidden] { display: none; }
-.create-form label, .account-form label { display: grid; gap: 5px; color: var(--muted); font-size: 0.78rem; }
-.create-form input, .create-form select { color: var(--text); }
-.form-actions { display: flex; gap: 8px; }
-.form-actions button { flex: 1; }
-.form-hint { font-size: 0.75rem; margin: 0; }
-.error { color: var(--danger); font-size: 0.82rem; margin: 12px 0 0; overflow-wrap: anywhere; }
-.error[hidden] { display: none; }
-
-.instance-list { display: grid; gap: 7px; overflow-y: auto; }
-.instance-list > p { color: var(--muted); font-size: 0.85rem; margin: 12px 4px; }
-
-.instance-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  padding: 9px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text);
-}
-
-.instance-item:hover { background: rgba(255,255,255,0.04); }
-.instance-item.selected { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
-.instance-icon {
-  width: 30px; height: 30px;
-  display: grid; place-items: center;
-  flex: 0 0 auto;
-  border-radius: 5px;
-  background: rgba(255,255,255,0.06);
-}
-.instance-icon img { width: 22px; height: 22px; display: block; image-rendering: pixelated; }
-.instance-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
-.instance-copy strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
-.instance-copy small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.instance-check { width: 20px; height: 20px; display: grid; place-items: center; flex: 0 0 auto; opacity: 0.72; }
-.instance-check img { width: 18px; height: 18px; display: block; image-rendering: pixelated; }
-
-/* Launch panel */
-.launch-panel { padding: 24px; min-width: 0; }
-
-.hero {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 18px;
-  border-radius: 12px;
-  background: rgba(24, 22, 42, 0.45);
-  border: 1px solid var(--border);
-  margin-bottom: 24px;
-}
-
-.hero-art {
-  width: 56px; height: 56px;
-  flex: 0 0 auto;
-  display: grid; place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background-color: rgba(24, 22, 42, 0.55);
-  background-image:
-    linear-gradient(45deg, color-mix(in srgb, var(--border) 45%, transparent) 25%, transparent 25%),
-    linear-gradient(-45deg, color-mix(in srgb, var(--border) 45%, transparent) 25%, transparent 25%);
-  background-size: 14px 14px;
-}
-.hero-art img { width: 40px; height: 40px; display: block; image-rendering: pixelated; }
-
-.hero-copy { min-width: 0; flex: 1; }
-.hero-copy h1 { font-size: 1.35rem; margin-bottom: 4px; }
-.hero-copy p { margin: 0; font-size: 0.82rem; color: var(--muted); }
-
-.launch-controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
-.version-selector { display: flex; flex-direction: column; gap: 7px; width: 100%; }
-.version-label-text { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.version-select { width: 100%; }
-
-.play-row { display: flex; align-items: center; gap: 12px; }
-.play-button { min-width: 170px; padding: 14px 26px; font-size: 1rem; }
-.play-button span { font-size: 0.8rem; margin-right: 6px; }
-
-.progress-wrap { margin-top: auto; }
-.progress-label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 0.76rem; margin-bottom: 8px; }
-.progress-label span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-progress { width: 100%; height: 7px; border: 0; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.06); }
-progress::-webkit-progress-bar { background: rgba(255,255,255,0.06); border-radius: 999px; }
-progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
-progress::-moz-progress-bar { background: var(--accent); }
-
-.news {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-.news h3 { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 8px; }
-.news-list { display: flex; flex-direction: column; gap: 5px; }
-.news-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgba(255,255,255,0.03);
-}
-.news-dot {
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: 0 0 auto;
-}
-
-/* Accounts dialog */
-.accounts-dialog {
-  width: min(720px, calc(100% - 32px));
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg-panel-strong);
-  color: var(--text);
-  padding: 22px;
-  box-shadow: var(--shadow);
-}
-.accounts-dialog::backdrop { background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); }
-.dialog-heading { align-items: flex-start; margin-bottom: 14px; }
-.dialog-heading h2 { margin-bottom: 4px; }
-.dialog-heading p { margin: 0; font-size: 0.82rem; color: var(--muted); }
-.account-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.account-form { display: grid; gap: 10px; align-content: start; padding: 14px; background: rgba(24, 22, 42, 0.5); border: 1px solid var(--border); border-radius: 10px; }
-.account-form button { margin-top: 3px; }
-.account-list { display: grid; gap: 7px; margin-top: 18px; }
-.account-row { display: flex; align-items: center; gap: 11px; padding: 10px; border: 1px solid var(--border); border-radius: 9px; }
-.account-row.selected { border-color: var(--accent); background: var(--accent-soft); }
-.account-row button { margin-left: auto; }
-.account-name { min-width: 0; flex: 1; }
-.account-name strong, .account-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account-name small { color: var(--muted); margin-top: 2px; }
-.skin { width: 34px; height: 34px; image-rendering: pixelated; border-radius: 4px; background: rgba(255,255,255,0.06); object-fit: contain; }
-.account-empty { color: var(--muted); font-size: 0.84rem; text-align: center; padding: 12px; }
-
-/* Responsive */
-@media (max-width: 1000px) {
-  .app-shell { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-  .instance-list { max-height: 300px; overflow-y: auto; }
-  .topbar { padding: 0 16px; }
-}
-
-@media (max-width: 640px) {
-  .nav-center { gap: 10px; flex-wrap: wrap; }
-  .logo-block { width: 120px; }
-  .minecraft-logo { width: 120px; height: auto; }
-  .minecraft-edition { width: 90px; height: auto; }
-  .version-row { display: none; }
-  .nav-tabs { gap: 8px; }
-  .play-row { flex-direction: column; width: 100%; }
-  .play-button { width: 100%; }
-  .account-forms { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
-}
+@media(max-height:720px){.launcher-stage{padding-top:12px;padding-bottom:14px}.logo-block{gap:4px}.minecraft-logo{max-height:82px}.minecraft-edition{max-height:30px}.bottom-actions{margin-top:4px}.progress-wrap{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

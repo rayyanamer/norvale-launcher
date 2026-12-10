@@ -23,34 +23,43 @@ const (
 	EventInstances = "launcher:instances"
 )
 
-// Instance is an isolated Minecraft instance. GameDir is derived from ID rather
-// than trusted from persisted state; it is returned for convenience.
+// Instance is an isolated Minecraft instance. GamePath optionally overrides
+// the isolated <data>/instances/<id>/minecraft directory.
 type Instance struct {
-	ID          string     `json:"id"`
-	Name        string     `json:"name"`
-	Version     string     `json:"version"`
-	RAM         int        `json:"ram"`
-	AccountType string     `json:"accountType"`
-	AccountID   string     `json:"accountID,omitempty"`
-	CreatedAt   time.Time  `json:"createdAt"`
-	LastPlayed  *time.Time `json:"lastPlayed,omitempty"`
+	ID               string     `json:"id"`
+	Name             string     `json:"name"`
+	Version          string     `json:"version"`
+	RAM              int        `json:"ram"`
+	AccountType      string     `json:"accountType"`
+	AccountID        string     `json:"accountID,omitempty"`
+	GamePath         string     `json:"gamePath,omitempty"`
+	ModLoader        string     `json:"modLoader,omitempty"`
+	ModLoaderVersion string     `json:"modLoaderVersion,omitempty"`
+	CreatedAt        time.Time  `json:"createdAt"`
+	LastPlayed       *time.Time `json:"lastPlayed,omitempty"`
 }
 
 type CreateInstanceRequest struct {
-	Name        string `json:"name"`
-	Version     string `json:"version"`
-	RAM         int    `json:"ram"`
-	AccountType string `json:"accountType"`
-	AccountID   string `json:"accountID,omitempty"`
+	Name             string `json:"name"`
+	Version          string `json:"version"`
+	RAM              int    `json:"ram"`
+	AccountType      string `json:"accountType"`
+	AccountID        string `json:"accountID,omitempty"`
+	GamePath         string `json:"gamePath,omitempty"`
+	ModLoader        string `json:"modLoader,omitempty"`
+	ModLoaderVersion string `json:"modLoaderVersion,omitempty"`
 }
 
 type UpdateInstanceRequest struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Version     string `json:"version"`
-	RAM         int    `json:"ram"`
-	AccountType string `json:"accountType"`
-	AccountID   string `json:"accountID,omitempty"`
+	ID               string `json:"id"`
+	Name             string `json:"name"`
+	Version          string `json:"version"`
+	RAM              int    `json:"ram"`
+	AccountType      string `json:"accountType"`
+	AccountID        string `json:"accountID,omitempty"`
+	GamePath         string `json:"gamePath,omitempty"`
+	ModLoader        string `json:"modLoader,omitempty"`
+	ModLoaderVersion string `json:"modLoaderVersion,omitempty"`
 }
 
 // Account contains secrets. It is persisted locally but never returned to the
@@ -88,6 +97,7 @@ type State struct {
 	Accounts           []Account  `json:"accounts"`
 	SelectedAccountID  string     `json:"selectedAccountID,omitempty"`
 	SelectedInstanceID string     `json:"selectedInstanceID,omitempty"`
+	Wallpaper          string     `json:"wallpaper,omitempty"`
 }
 
 type VersionInfo struct {

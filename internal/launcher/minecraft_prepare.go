@@ -17,7 +17,7 @@ func (m *Minecraft) prepare(ctx context.Context, instance Instance, gameDir stri
 		logFn = func(LogLine) {}
 	}
 
-	version, err := m.LoadVersion(ctx, instance.Version)
+	version, err := m.LoadVersionForInstance(ctx, instance)
 	if err != nil {
 		return LaunchCommand{}, err
 	}
@@ -44,7 +44,7 @@ func (m *Minecraft) prepare(ctx context.Context, instance Instance, gameDir stri
 	initialTasks := make([]DownloadTask, 0, len(libraryTasks)+2)
 	initialTasks = append(initialTasks, libraryTasks...)
 
-	clientJar := m.versionJarPath(versionID)
+	clientJar := m.versionJarPath(instance.Version)
 	if version.Downloads.Client == nil || version.Downloads.Client.URL == "" {
 		if !verifySHA1(clientJar, "") {
 			return LaunchCommand{}, fmt.Errorf("Minecraft version %s has no client download", versionID)
