@@ -67,8 +67,11 @@ function renderInstances() {
 
     const icon = document.createElement('span');
     icon.className = 'instance-icon';
-    icon.textContent = (instance.name || 'N').slice(0, 1).toUpperCase();
     icon.setAttribute('aria-hidden', 'true');
+    const block = document.createElement('img');
+    block.src = './norvale-block.svg';
+    block.alt = '';
+    icon.append(block);
 
     const copy = document.createElement('span');
     copy.className = 'instance-copy';
@@ -81,7 +84,7 @@ function renderInstances() {
 
     const check = document.createElement('span');
     check.className = 'instance-check';
-    check.textContent = instance.id === selectedID ? '●' : '';
+    check.textContent = instance.id === selectedID ? '✓' : '';
     check.setAttribute('aria-hidden', 'true');
 
     item.append(icon, copy, check);
