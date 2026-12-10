@@ -44,7 +44,7 @@ function setError(message = '', target = 'errorMessage') {
 
 function render() {
   renderInstances();
-  renderSelected();
+  renderLaunch();
   renderAccounts();
   renderProgress();
 }
@@ -100,17 +100,46 @@ function renderInstances() {
   }
 }
 
-function renderSelected() {
+function renderLaunch() {
   const instance = instances.find((item) => item.id === selectedID);
-  el('selectedName').textContent = instance?.name || 'No instance';
-  el('selectedMeta').textContent = instance
-    ? `${instance.version} · ${instance.ram || 2048} MB RAM · ${instance.accountType === 'elyby' ? 'Ely.by' : 'Offline'}`
-    : 'Create an instance to get started.';
-  el('selectedBadge').hidden = !instance;
-  el('selectedBadge').textContent = instance?.accountType === 'elyby' ? 'Ely.by' : 'Offline';
-  el('playButton').disabled = !instance || running;
-  el('stopButton').hidden = !running;
-  el('stopButton').disabled = !running;
+  const heading = el('launchHeading');
+  const copy = el('launchCopy');
+  const versionSelect = el('launchVersionSelect');
+  const playButton = el('playButton');
+  const stopButton = el('stopButton');
+
+  if (instance) {
+    heading.textContent = instance.name;
+    copy.textContent = `${instance.version} · ${instance.ram || 2048} MB · ${instance.accountType === 'elyby' ? 'Ely.by' : 'Offline'}`;
+    playButton.disabled = running;
+  } else {
+    heading.textContent = 'Choose an instance';
+    copy.textContent = 'Create or select a world to get started.';
+    playButton.disabled = true;
+  }
+  playButton.disabled = playButton.disabled || running;
+  stopButton.hidden = !running;
+  stopButton.disabled = !running;
+
+  // Version dropdown for launching
+  if (versions.length === 0) {
+    versionSelect.replaceChildren();
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'No versions';
+    option.disabled = true;
+    versionSelect.append(option);
+    return;
+  }
+  const previous = versionSelect.value;
+  versionSelect.replaceChildren();
+  for (const version of versions) {
+    const option = document.createElement('option');
+    option.value = version.id;
+    option.textContent = `${version.id}${version.type && version.type !== 'release' ? ` · ${version.type}` : ''}`;
+    versionSelect.append(option);
+  }
+  versionSelect.value = previous && versions.some((v) => v.id === previous) ? previous : (versions.find((v) => v.type === 'release')?.id || versions[0].id);
 }
 
 function renderProgress() {
@@ -249,18 +278,15 @@ async function refreshLogs() {
 }
 
 async function loadVersions() {
-  el('versionHint').textContent = 'Loading versions…';
   try {
     const result = await invoke('ListVersions');
     versions = Array.isArray(result.versions) ? result.versions : [];
     renderVersionOptions();
-    if (result.latestRelease && versions.some((version) => version.id === result.latestRelease)) el('versionSelect').value = result.latestRelease;
-    el('versionHint').textContent = result.offline ? 'Offline · showing cached versions' : result.cached ? 'Cached versions' : `${versions.length} versions available`;
+    renderLaunch();
   } catch (error) {
     versions = [];
     renderVersionOptions();
-    el('versionHint').textContent = 'No cached versions. Connect once to download Mojang’s version list.';
-    setError(error.message);
+    renderLaunch();
   }
 }
 
@@ -388,6 +414,6 @@ setInterval(async () => {
     await refreshProgress();
     await refreshLogs();
     renderProgress();
-    if (!document.hidden) renderSelected();
+    if (!document.hidden) renderLaunch();
   } catch { /* preserve last known output when a call is temporarily unavailable */ }
 }, 1000);

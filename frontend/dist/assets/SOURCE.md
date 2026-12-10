@@ -10,5 +10,6 @@ The PNGs in this directory are original, unmodified image files extracted or dow
 - **Renamed files:** output filenames differ for convenience; image bytes are unmodified.
 - `minecraft-logo.png` = `assets/minecraft/textures/gui/title/minecraft.png`.
 - `minecraft-edition.png` = `assets/minecraft/textures/gui/title/edition.png`.
+- `minecraft-diamond-ore.png` = `assets/minecraft/textures/block/diamond_ore.png`.
 - Block, checkbox, dirt, and widget images retain their original pixel content.
 - Minecraft, Mojang Studios, and related trademarks/copyrighted artwork belong to their respective owners. Check Mojang/Microsoft brand and asset usage terms before redistribution; this independent project does not claim ownership or endorsement.

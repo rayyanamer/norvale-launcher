@@ -8,82 +8,101 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="panel sidebar instances-panel" aria-labelledby="instancesHeading">
-      <div class="brand">
-        <img class="minecraft-logo" src="./assets/minecraft-logo.png" alt="Minecraft" />
-        <img class="minecraft-edition" src="./assets/minecraft-edition.png" alt="Java Edition" />
-        <div class="brand-copy">
-          <h1>Norvale Launcher</h1>
-          <p>Offline-first Minecraft</p>
+  <div class="app-frame">
+    <!-- Top bar: account | version + tabs | window controls -->
+    <header class="topbar">
+      <div class="account-area">
+        <img class="account-avatar" src="./assets/minecraft-grass-block-top.png" alt="" />
+        <div class="account-text">
+          <div class="account-name">Nope_UI</div>
+          <div class="account-kind">Microsoft Account</div>
         </div>
       </div>
 
-      <div class="sidebar-divider" aria-hidden="true"></div>
-
-      <div class="panel-heading">
-        <h2 id="instancesHeading">Instances</h2>
-        <button id="newInstanceButton" type="button" class="icon-button" title="Create instance" aria-label="Create instance">+</button>
+      <div class="nav-center">
+        <div class="logo-block">
+          <img class="minecraft-logo" src="./assets/minecraft-logo.png" alt="Minecraft" />
+          <img class="minecraft-edition" src="./assets/minecraft-edition.png" alt="Java Edition" />
+        </div>
+        <div class="version-row">
+          <div class="version-pill">
+            <img class="version-icon" src="./assets/minecraft-diamond-ore.png" alt="" />
+            <span class="version-label">Latest Release</span>
+            <span class="version-id">1.20.4</span>
+          </div>
+        </div>
+        <div class="nav-tabs">
+          <a href="#" class="nav-tab active">Installations</a>
+          <a href="#" class="nav-tab">Realms</a>
+          <a href="#" class="nav-tab">Skins</a>
+          <a href="#" class="nav-tab">Patch Notes</a>
+        </div>
       </div>
 
-      <form id="createForm" class="create-form" hidden>
-        <label>Name
-          <input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" />
-        </label>
-        <label>Minecraft version
-          <select id="versionSelect" name="version" required></select>
-        </label>
-        <label>RAM <span class="muted">(MB)</span>
-          <input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required />
-        </label>
-        <label>Profile type
-          <select id="accountTypeSelect" name="accountType">
-            <option value="offline">Offline</option>
-            <option value="elyby">Ely.by</option>
-          </select>
-        </label>
-        <div class="form-actions">
-          <button type="submit" class="primary">Create</button>
-          <button id="cancelCreate" type="button" class="secondary">Cancel</button>
-        </div>
-        <p id="versionHint" class="muted form-hint"></p>
-      </form>
+      <div class="window-controls">
+        <button class="win-btn" aria-label="Minimize">&#x2014;</button>
+        <button class="win-btn" aria-label="Maximize">&#x25a1;</button>
+        <button class="win-btn close" aria-label="Close">&#xd7;</button>
+      </div>
+    </header>
 
-      <div id="instanceList" class="instance-list" aria-live="polite"></div>
-    </aside>
-
-    <div class="workspace">
-      <header class="topbar panel">
-        <div class="page-heading">
-          <p class="eyebrow">Minecraft: Java Edition</p>
-          <h2>Ready for adventure</h2>
-          <p class="muted">Choose a world, then press Play.</p>
+    <div class="app-shell">
+      <!-- Left: instances -->
+      <aside class="panel sidebar" aria-labelledby="instancesHeading">
+        <div class="panel-heading">
+          <h2 id="instancesHeading">Instances</h2>
+          <button id="newInstanceButton" type="button" class="icon-button" title="Create instance" aria-label="Create instance">+</button>
         </div>
-        <div class="account-controls">
-          <label class="sr-only" for="accountSelect">Account</label>
-          <select id="accountSelect" aria-label="Account"></select>
-          <button id="accountsButton" type="button" class="secondary">Accounts</button>
-        </div>
-      </header>
 
-      <section class="panel launch-panel" aria-labelledby="selectedName">
-        <div class="selected-heading">
-          <div class="instance-art" aria-hidden="true">
+        <form id="createForm" class="create-form" hidden>
+          <label>Name
+            <input id="instanceName" name="name" type="text" maxlength="64" required placeholder="My world" />
+          </label>
+          <label>Minecraft version
+            <select id="versionSelect" name="version" required></select>
+          </label>
+          <label>RAM <span class="muted">(MB)</span>
+            <input id="ramInput" name="ram" type="number" min="512" max="32768" step="512" value="2048" required />
+          </label>
+          <label>Profile type
+            <select id="accountTypeSelect" name="accountType">
+              <option value="offline">Offline</option>
+              <option value="elyby">Ely.by</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary">Create</button>
+            <button id="cancelCreate" type="button" class="secondary">Cancel</button>
+          </div>
+          <p id="versionHint" class="muted form-hint"></p>
+        </form>
+
+        <div id="instanceList" class="instance-list" aria-live="polite"></div>
+      </aside>
+
+      <!-- Right: launch -->
+      <section class="panel launch-panel" aria-labelledby="launchHeading">
+        <div class="hero">
+          <div class="hero-art" aria-hidden="true">
             <img src="./assets/minecraft-crafting-table-front.png" alt="" />
           </div>
-          <div class="selected-copy">
-            <p class="eyebrow">Selected instance</p>
-            <h2 id="selectedName">No instance</h2>
-            <p id="selectedMeta" class="muted">Create an instance to get started.</p>
+          <div class="hero-copy">
+            <h1 id="launchHeading">Ready to play?</h1>
+            <p id="launchCopy" class="muted">Choose an instance below, then press Play.</p>
           </div>
-          <span id="selectedBadge" class="badge" hidden></span>
         </div>
 
-        <div class="launch-actions">
-          <button id="playButton" type="button" class="play-button" disabled>
-            <span aria-hidden="true">▶</span> Play
-          </button>
-          <button id="stopButton" type="button" class="secondary" hidden>Stop</button>
+        <div class="launch-controls">
+          <div class="version-selector">
+            <div class="version-label-text">Version</div>
+            <select id="launchVersionSelect" class="version-select"></select>
+          </div>
+          <div class="play-row">
+            <button id="playButton" type="button" class="play-button" disabled>
+              <span aria-hidden="true">▶</span> Play
+            </button>
+            <button id="stopButton" type="button" class="secondary" hidden>Stop</button>
+          </div>
         </div>
 
         <div class="progress-wrap" aria-live="polite">
@@ -94,51 +113,51 @@
           <progress id="progressBar" max="100" value="0"></progress>
         </div>
         <p id="errorMessage" class="error" role="alert" hidden></p>
-      </section>
 
-      <section class="panel console-panel" aria-labelledby="consoleHeading">
-        <div class="panel-heading console-heading">
-          <h2 id="consoleHeading">Live game log</h2>
-          <button id="clearLog" type="button" class="secondary small">Clear</button>
+        <div class="news">
+          <h3>News</h3>
+          <div id="newsList" class="news-list">
+            <div class="news-item"><span class="news-dot"></span> Norvale Launcher ready.</div>
+          </div>
         </div>
-        <pre id="logOutput" class="log-output" aria-live="polite" aria-label="Game console log"></pre>
       </section>
     </div>
-  </div>
 
-  <dialog id="accountsDialog" class="accounts-dialog">
-    <div class="dialog-heading">
-      <div>
-        <h2>Accounts</h2>
-        <p class="muted">Offline profiles work without internet. Ely.by uses authlib-injector.</p>
+    <!-- Accounts dialog -->
+    <dialog id="accountsDialog" class="accounts-dialog">
+      <div class="dialog-heading">
+        <div>
+          <h2>Accounts</h2>
+          <p class="muted">Offline profiles work without internet. Ely.by uses authlib-injector.</p>
+        </div>
+        <button id="closeAccounts" type="button" class="icon-button" aria-label="Close">×</button>
       </div>
-      <button id="closeAccounts" type="button" class="icon-button" aria-label="Close">×</button>
-    </div>
 
-    <div class="account-forms">
-      <form id="offlineForm" class="account-form">
-        <h3>Offline profile</h3>
-        <label>Username
-          <input id="offlineUsername" type="text" maxlength="32" required placeholder="Player" autocomplete="username" />
-        </label>
-        <button type="submit" class="primary">Add offline</button>
-      </form>
+      <div class="account-forms">
+        <form id="offlineForm" class="account-form">
+          <h3>Offline profile</h3>
+          <label>Username
+            <input id="offlineUsername" type="text" maxlength="32" required placeholder="Player" autocomplete="username" />
+          </label>
+          <button type="submit" class="primary">Add offline</button>
+        </form>
 
-      <form id="elybyForm" class="account-form">
-        <h3>Ely.by profile</h3>
-        <label>Username or email
-          <input id="elybyUsername" type="text" required maxlength="320" autocomplete="username" />
-        </label>
-        <label>Password
-          <input id="elybyPassword" type="password" required autocomplete="current-password" />
-        </label>
-        <button type="submit" class="primary">Log in with Ely.by</button>
-        <p id="elybyError" class="error" role="alert" hidden></p>
-      </form>
-    </div>
+        <form id="elybyForm" class="account-form">
+          <h3>Ely.by profile</h3>
+          <label>Username or email
+            <input id="elybyUsername" type="text" required maxlength="320" autocomplete="username" />
+          </label>
+          <label>Password
+            <input id="elybyPassword" type="password" required autocomplete="current-password" />
+          </label>
+          <button type="submit" class="primary">Log in with Ely.by</button>
+          <p id="elybyError" class="error" role="alert" hidden></p>
+        </form>
+      </div>
 
-    <div id="accountList" class="account-list"></div>
-  </dialog>
+      <div id="accountList" class="account-list"></div>
+    </dialog>
+  </div>
 
   <script type="module" src="./app.js"></script>
 </body>
