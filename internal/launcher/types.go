@@ -93,11 +93,12 @@ type ElyByLoginRequest struct {
 }
 
 type State struct {
-	Instances          []Instance `json:"instances"`
-	Accounts           []Account  `json:"accounts"`
-	SelectedAccountID  string     `json:"selectedAccountID,omitempty"`
-	SelectedInstanceID string     `json:"selectedInstanceID,omitempty"`
-	Wallpaper          string     `json:"wallpaper,omitempty"`
+	Instances          []Instance       `json:"instances"`
+	Accounts           []Account        `json:"accounts"`
+	SelectedAccountID  string           `json:"selectedAccountID,omitempty"`
+	SelectedInstanceID string           `json:"selectedInstanceID,omitempty"`
+	Wallpaper          string           `json:"wallpaper,omitempty"`
+	Settings           LauncherSettings `json:"settings"`
 }
 
 type VersionInfo struct {

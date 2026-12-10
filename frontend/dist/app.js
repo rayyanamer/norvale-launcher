@@ -17,6 +17,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 
 let instances = [];
 let accounts = [];
 let versions = [];
+let installedVersions = [];
 let selectedID = '';
 let progress = { phase: 'idle', message: 'Ready', current: 0, total: 0, percent: 0 };
 let running = false;
@@ -28,6 +29,7 @@ let savedWorlds = [];
 let appInfo = { name: 'Norvale Launcher', version: '0.1.0' };
 let latestRelease = '';
 let launchGamePathInstanceID = '';
+let settings = { defaultRAM:2048, javaPath:'', downloadWorkers:12, showReleases:true, showSnapshots:true, clearLogsOnLaunch:false, animations:true, defaultModLoader:'vanilla' };
 
 async function invoke(method, ...args) {
   if (!Call?.ByName) throw new Error('Wails runtime unavailable');
@@ -65,6 +67,7 @@ function render() {
   renderLogs();
   renderWallpapers();
   renderView();
+  renderSettings();
 }
 
 function selectedInstance() { return instances.find((item) => item.id === selectedID); }
@@ -140,10 +143,12 @@ function renderLaunch() {
   if (launchGamePathInstanceID !== selectedID) { el('launchGamePath').value=instance?.gamePath || ''; launchGamePathInstanceID=selectedID; }
   el('launchModLoaderSelect').value=loader; el('launchModLoaderVersion').value=instance?.modLoaderVersion || '';
 
-  if (versions.length===0) { versionSelect.replaceChildren(); const option=document.createElement('option');option.value='';option.textContent='No versions available';option.disabled=true;versionSelect.append(option);return; }
-  const previous=instance?.version || versionSelect.value; versionSelect.replaceChildren();
-  for(const version of versions){const option=document.createElement('option');option.value=version.id;option.textContent=`${version.id}${version.type && version.type !== 'release' ? ` · ${version.type}` : ''}`;versionSelect.append(option);}
-  versionSelect.value=previous && versions.some((v)=>v.id===previous)?previous:(versions.find((v)=>v.type==='release')?.id || versions[0].id);
+  // Only versions whose official client + metadata are cached/downloaded appear
+  // here. Full available versions remain in the instance maker for new downloads.
+  if (installedVersions.length===0) { versionSelect.replaceChildren(); const option=document.createElement('option');option.value='';option.textContent='No downloaded versions';option.disabled=true;versionSelect.append(option);return; }
+  const previous=installedVersions.some((v)=>v.id===instance?.version)?instance.version:versionSelect.value; versionSelect.replaceChildren();
+  for(const version of installedVersions){const option=document.createElement('option');option.value=version.id;option.textContent=`${version.id}${version.type && version.type !== 'release' ? ` · ${version.type}` : ''}`;versionSelect.append(option);}
+  versionSelect.value=previous && installedVersions.some((v)=>v.id===previous)?previous:(installedVersions.find((v)=>v.type==='release')?.id || installedVersions[0].id);
 }
 
 function renderProgress() {
@@ -155,14 +160,28 @@ function renderProgress() {
   else if (progress.phase === 'error') setError(progress.message || 'Something went wrong.');
 }
 
+const SKIN_HEAD_FALLBACK = './assets/minecraft-player-head.png';
+
+async function skinHeadSource(source) {
+  if (!source || typeof source !== 'string') return '';
+  return new Promise((resolve) => {
+    const image = new Image(); image.crossOrigin='anonymous'; image.decoding='async';
+    image.onload=()=>{ try {
+      const canvas=document.createElement('canvas'); canvas.width=32;canvas.height=32; const ctx=canvas.getContext('2d'); if(!ctx){resolve('');return;} ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(image,8,8,8,8,0,0,32,32); if(image.width>=48 && image.height>=16){ctx.drawImage(image,40,8,8,8,0,0,32,32);} resolve(canvas.toDataURL('image/png'));
+    }catch{resolve('');} }; image.onerror=()=>resolve(''); image.src=source;
+  });
+}
+
+async function renderSkinHead(image, source) { image.src=SKIN_HEAD_FALLBACK; const head=await skinHeadSource(source); if(head) image.src=head; }
+
 function renderAccounts() {
   const selected = accounts.find((account) => account.selected);
   el('accountName').textContent = selected?.username || 'No profile';
   el('accountKind').textContent = selected
     ? `${selected.type === 'elyby' ? 'Ely.by' : 'Offline'}${selected.cached ? ' · cached' : ''}`
     : 'Add a profile';
-  const avatar = el('accountAvatar');
-  avatar.src = selected?.skinURL || './assets/minecraft-grass-block-top.png';
+  const avatar = el('accountAvatar'); renderSkinHead(avatar,selected?.skinURL);
 
   const select = el('accountSelect');
   const previous = select.value || selected?.id || '';
@@ -194,19 +213,7 @@ function renderAccounts() {
     const row = document.createElement('div');
     row.className = `account-row${account.selected ? ' selected' : ''}`;
 
-    if (account.skinURL) {
-      const skin = document.createElement('img');
-      skin.className = 'skin';
-      skin.src = account.skinURL;
-      skin.alt = '';
-      skin.loading = 'lazy';
-      row.append(skin);
-    } else {
-      const placeholder = document.createElement('span');
-      placeholder.className = 'skin';
-      placeholder.setAttribute('aria-hidden', 'true');
-      row.append(placeholder);
-    }
+    const skin = document.createElement('img'); skin.className='skin';skin.alt='';skin.loading='lazy';renderSkinHead(skin,account.skinURL);row.append(skin);
 
     const copy = document.createElement('span');
     copy.className = 'account-name';
@@ -301,6 +308,12 @@ function applyWallpaper() {
   document.documentElement.style.setProperty('--wallpaper-image', `url("./assets/${wallpaper.path}")`);
 }
 
+function renderSettings() {
+  const set=(id,value)=>{const node=el(id);if(node){if(node.type==='checkbox')node.checked=!!value;else node.value=value??'';}};
+  set('settingDefaultRAM',settings.defaultRAM||2048);set('settingJavaPath',settings.javaPath||'');set('settingDownloadWorkers',settings.downloadWorkers||12);set('settingShowReleases',settings.showReleases!==false);set('settingShowSnapshots',settings.showSnapshots!==false);set('settingClearLogsOnLaunch',!!settings.clearLogsOnLaunch);set('settingAnimations',settings.animations!==false);set('settingDefaultModLoader',settings.defaultModLoader||'vanilla');
+  document.documentElement.dataset.animations=settings.animations===false?'off':'on';
+}
+
 function renderView() {
   const home = currentView === 'installations';
   const auxiliaryView = ['realms','skins','patchNotes'].includes(currentView);
@@ -352,8 +365,7 @@ function renderSkins(content) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `skin-card${account.selected ? ' selected' : ''}`;
-    if (account.skinURL) { const image=document.createElement('img'); image.src=account.skinURL; image.alt=''; card.append(image); }
-    else card.append(textElement('span', 'skin-placeholder', 'MC'));
+    const image=document.createElement('img');image.alt='';image.loading='lazy';renderSkinHead(image,account.skinURL);card.append(image);
     card.append(textElement('strong', '', account.username));
     card.append(textElement('small', '', account.type === 'elyby' ? 'Ely.by' : 'Offline'));
     card.addEventListener('click', async () => { try { await invoke('SelectAccount', account.id); await refreshAccounts(); render(); renderAuxiliary(); } catch(error){ setError(error.message); } });
@@ -388,16 +400,11 @@ function renderPatchNotes(content) {
 }
 
 function renderVersionOptions() {
-  const select = el('versionSelect');
-  const previous = select.value;
-  select.replaceChildren();
-  if (versions.length === 0) {
-    const option=document.createElement('option'); option.value=''; option.textContent='No versions available'; select.append(option); return;
-  }
-  for (const version of versions) {
-    const option=document.createElement('option'); option.value=version.id; option.textContent=`${version.id}${version.type && version.type !== 'release' ? ` · ${version.type}` : ''}`; select.append(option);
-  }
-  select.value = previous && versions.some((version) => version.id === previous) ? previous : (versions.find((version) => version.type === 'release')?.id || versions[0].id);
+  const select=el('versionSelect');const previous=select.value;select.replaceChildren();
+  const allowed=versions.filter((version)=>(version.type!=='release' || settings.showReleases!==false) && (version.type!=='snapshot' || settings.showSnapshots!==false));
+  if(allowed.length===0){const option=document.createElement('option');option.value='';option.textContent='No versions available';option.disabled=true;select.append(option);return;}
+  for(const version of allowed){const option=document.createElement('option');option.value=version.id;option.textContent=`${version.id}${version.type && version.type !== 'release' ? ` · ${version.type}` : ''}`;select.append(option);}
+  select.value=previous && allowed.some((version)=>version.id===previous)?previous:(allowed.find((version)=>version.type==='release')?.id || allowed[0].id);
 }
 
 async function refreshInstances() {
@@ -406,6 +413,7 @@ async function refreshInstances() {
 }
 
 async function refreshAccounts() { accounts = (await invoke('ListAccounts')) || []; }
+async function refreshInstalledVersions() { installedVersions=(await invoke('ListInstalledVersions')) || []; }
 async function refreshProgress() { progress = await invoke('GetProgress'); }
 async function refreshLogs() { renderLogs((await invoke('GetLogs')) || []); }
 
@@ -422,13 +430,9 @@ async function refreshAuxiliary() {
 
 async function loadVersions() {
   try {
-    const result = await invoke('ListVersions');
-    versions = Array.isArray(result.versions) ? result.versions : [];
-    latestRelease = result.latestRelease || versions.find((version) => version.type === 'release')?.id || '';
-    renderVersionOptions(); renderLaunch(); renderAuxiliary();
-  } catch (error) {
-    versions=[]; renderVersionOptions(); renderLaunch(); renderAuxiliary();
-  }
+    const result=await invoke('ListVersions');versions=Array.isArray(result.versions)?result.versions:[];latestRelease=result.latestRelease||versions.find((version)=>version.type==='release')?.id||'';
+    await refreshInstalledVersions();renderVersionOptions();renderLaunch();renderAuxiliary();
+  }catch(error){versions=[];await refreshInstalledVersions().catch(()=>{installedVersions=[];});renderVersionOptions();renderLaunch();renderAuxiliary();}
 }
 
 async function updateSelectedInstance(patch) {
@@ -450,6 +454,7 @@ async function startPlaying(instanceID) {
   if (!instanceID || running) return;
   setError('');
   try {
+    if(settings.clearLogsOnLaunch){try{await invoke('ClearLogs');renderLogs([]);}catch{/* optional */}}
     await invoke('Play', instanceID);
     running=true; progress={phase:'prepare',message:'Preparing instance',percent:0,instanceID}; render();
   } catch(error){ setError(error.message); }
@@ -525,6 +530,18 @@ el('elybyForm').addEventListener('submit',async(event)=>{
 
 el('clearLog').addEventListener('click',async()=>{try{await invoke('ClearLogs');}catch{ /* local clear fallback */ }renderLogs([]);});
 
+function readSettingsForm(){
+  return {...settings,
+    defaultRAM:clamp(el('settingDefaultRAM').value,512,32768),javaPath:el('settingJavaPath').value.trim(),downloadWorkers:clamp(el('settingDownloadWorkers').value,4,32),
+    showReleases:el('settingShowReleases').checked,showSnapshots:el('settingShowSnapshots').checked,clearLogsOnLaunch:el('settingClearLogsOnLaunch').checked,animations:el('settingAnimations').checked,defaultModLoader:el('settingDefaultModLoader').value,
+  };
+}
+async function saveSettings(){try{settings=await invoke('SetSettings',readSettingsForm()) || readSettingsForm();render();renderVersionOptions();renderLaunch();setError('','elybyError');}catch(error){setError(error.message);}}
+el('settingsForm').addEventListener('submit',(event)=>{event.preventDefault();saveSettings();});
+el('advancedSettingsForm').addEventListener('submit',(event)=>{event.preventDefault();saveSettings();});
+el('resetSettings').addEventListener('click',async()=>{try{settings=await invoke('ResetSettings') || settings;render();renderVersionOptions();renderLaunch();}catch(error){setError(error.message);}});
+el('browseJavaPath').addEventListener('click',async()=>{if(!Dialogs?.OpenFile){setError('File picker unavailable; enter the Java executable path.');return;}try{const choices=await Dialogs.OpenFile({Title:'Choose Java executable',ButtonText:'Choose',CanChooseFiles:true,CanChooseDirectories:false,CanCreateDirectories:false,Directory:el('settingJavaPath').value || ''});const chosen=(Array.isArray(choices)?choices[0]:choices)||'';if(chosen){el('settingJavaPath').value=chosen;}}catch(error){setError(error.message);}});
+
 document.querySelectorAll('.nav-tab').forEach((tab)=>{tab.addEventListener('click',async()=>{currentView=tab.dataset.view||'installations';render();try{await refreshAuxiliary();}catch(error){setError(error.message);}});});
 
 // Window chrome intentionally uses native OS title-bar controls; no custom
@@ -538,6 +555,7 @@ listen('launcher:status',()=>renderProgress());
 
 try{
   appInfo=await invoke('GetAppInfo') || appInfo;
+  settings=await invoke('GetSettings') || settings;
   await refreshAccounts(); await refreshInstances(); await refreshProgress(); await refreshWallpapers(); render(); renderLogs((await invoke('GetLogs')) || []); await loadVersions();
 }catch(error){setError(error.message);renderLogs([]);render();}
 

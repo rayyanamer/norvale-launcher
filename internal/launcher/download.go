@@ -40,6 +40,10 @@ func defaultHTTPClient() *http.Client {
 // valid cached files return immediately. Any incomplete work is reported after
 // all independent work has had a chance to finish.
 func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask, phase, instanceID string, emit func(Progress)) error {
+	return RunDownloadsWithWorkers(ctx, client, tasks, phase, instanceID, emit, 0)
+}
+
+func RunDownloadsWithWorkers(ctx context.Context, client *http.Client, tasks []DownloadTask, phase, instanceID string, emit func(Progress), workersOverride int) error {
 	if len(tasks) == 0 {
 		return nil
 	}
@@ -109,6 +113,15 @@ func RunDownloads(ctx context.Context, client *http.Client, tasks []DownloadTask
 	}
 	if workers > 24 {
 		workers = 24
+	}
+	if workersOverride > 0 {
+		workers = workersOverride
+	}
+	if workers < 1 {
+		workers = 1
+	}
+	if workers > 32 {
+		workers = 32
 	}
 	if workers > len(ordered) {
 		workers = len(ordered)

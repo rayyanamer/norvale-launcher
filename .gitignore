@@ -42,3 +42,6 @@ Thumbs.db
 *.swo
 .idea/
 .vscode/
+
+# generated work artifacts
+work/

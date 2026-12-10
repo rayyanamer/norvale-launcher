@@ -24,8 +24,10 @@ const (
 )
 
 type Minecraft struct {
-	CacheRoot string
-	HTTP      *http.Client
+	CacheRoot       string
+	HTTP            *http.Client
+	JavaPath        string
+	DownloadWorkers int
 }
 
 func NewMinecraft(cacheRoot string) *Minecraft {
@@ -798,7 +800,7 @@ func (m *Minecraft) DownloadAssets(ctx context.Context, version *VersionJSON, ga
 		})
 	}
 	progressFn(Progress{Phase: "assets", Message: "Downloading assets", Current: 0, Total: len(tasks), InstanceID: instanceID})
-	if err := RunDownloads(ctx, m.HTTP, tasks, "assets", instanceID, progressFn); err != nil {
+	if err := RunDownloadsWithWorkers(ctx, m.HTTP, tasks, "assets", instanceID, progressFn, m.DownloadWorkers); err != nil {
 		return "", err
 	}
 
@@ -865,7 +867,7 @@ func (m *Minecraft) Run(ctx context.Context, instance Instance, gameDir string, 
 	if err != nil {
 		return err
 	}
-	javaPath, err := EnsureJava(ctx, m.CacheRoot, m.requiredJavaMajor(instance.Version), instanceID, progressFn)
+	javaPath, err := EnsureJavaWithPreferred(ctx, m.CacheRoot, m.requiredJavaMajor(instance.Version), instanceID, progressFn, m.JavaPath)
 	if err != nil {
 		return err
 	}

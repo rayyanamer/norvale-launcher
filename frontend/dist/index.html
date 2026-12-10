@@ -11,7 +11,7 @@
   <div class="app-frame">
     <header class="topbar">
       <button id="accountsButton" type="button" class="account-button" aria-label="Accounts">
-        <img id="accountAvatar" src="./assets/minecraft-grass-block-top.png" alt="" />
+        <img id="accountAvatar" src="./assets/minecraft-player-head.png" alt="" />
         <span class="account-copy">
           <strong id="accountName">Offline player</strong>
           <small id="accountKind">Add a profile</small>
@@ -163,6 +163,28 @@
 
         <section id="settingsHome" class="settings-home">
           <h3>Launcher</h3><p class="muted">Choose a wallpaper, inspect saved worlds, profiles, patches, console output, instance paths, RAM, Java launching, and mod loader profiles.</p>
+          <details class="settings-section"><summary>General</summary>
+            <form id="settingsForm" class="settings-form">
+              <label>Default RAM (MB)<input id="settingDefaultRAM" type="number" min="512" max="32768" step="512" required /></label>
+              <label>Default mod loader<select id="settingDefaultModLoader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option></select></label>
+              <label class="check-row"><input id="settingClearLogsOnLaunch" type="checkbox" /> Clear console on launch</label>
+              <label class="check-row"><input id="settingAnimations" type="checkbox" /> Interface animations</label>
+              <div class="form-actions"><button type="submit" class="primary small">Save</button></div>
+            </form>
+          </details>
+          <details class="settings-section"><summary>Java &amp; downloads</summary>
+            <form id="advancedSettingsForm" class="settings-form">
+              <label>Java executable <span class="muted">(optional)</span><span class="path-input"><input id="settingJavaPath" type="text" placeholder="Automatic Java runtime" autocomplete="off" /><button id="browseJavaPath" type="button" class="secondary small">Browse</button></span></label>
+              <label>Parallel downloads<input id="settingDownloadWorkers" type="number" min="4" max="32" step="1" required /></label>
+              <label class="check-row"><input id="settingShowReleases" type="checkbox" /> Show releases in version picker</label>
+              <label class="check-row"><input id="settingShowSnapshots" type="checkbox" /> Show snapshots in version picker</label>
+              <div class="form-actions"><button type="submit" class="primary small">Save</button></div>
+            </form>
+          </details>
+          <details class="settings-section"><summary>Application</summary>
+            <p class="muted">Automatic <code>prefers-color-scheme</code> light/dark · fixed-free responsive window · native OS window controls · per-instance directories · Fabric + Quilt · Ely.by + Offline.</p>
+            <button id="resetSettings" type="button" class="secondary small">Reset settings</button>
+          </details>
           <div class="settings-cards"><button type="button" class="nav-tab" data-view="wallpaper">Wallpaper</button><button type="button" class="nav-tab" data-view="skins">Profiles</button><button type="button" class="nav-tab" data-view="console">Console</button></div>
 
         </section>

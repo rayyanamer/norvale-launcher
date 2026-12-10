@@ -1,5 +1,4 @@
-@font-face { font-family: "Minecraft"; src: url("./assets/minecraft-regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Minecraft"; src: url("./assets/minecraft-bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family:"Inter"; src:url("./assets/InterVariable.woff2") format("woff2"); font-weight:100 900; font-style:normal; font-display:swap; }
 
 :root {
   color-scheme: light dark;
@@ -7,7 +6,7 @@
   --text:#f4f4ef; --text-dim:#d2d3cd; --muted:#a7aaa2; --border:rgba(205,207,196,.22); --border-strong:rgba(232,233,223,.38);
   --accent:#6f9d4b; --accent-hover:#82b45c; --accent-soft:rgba(111,157,75,.18); --accent-contrast:#fff;
   --danger:#e48478; --page-overlay:rgba(12,14,17,.58); --shadow:0 20px 50px rgba(0,0,0,.42); --radius:8px;
-  font-family:"Minecraft",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   font-synthesis:none; text-rendering:optimizeLegibility; font-size:14px;
 }
 @media(prefers-color-scheme:light){:root{
@@ -67,5 +66,19 @@ label{display:grid;gap:5px;color:var(--muted);font-size:.78rem;min-width:0} code
 /* Accounts. */
 .accounts-dialog{width:min(720px,calc(100vw - 32px))}.account-picker{margin-bottom:12px}.account-forms{display:grid;grid-template-columns:1fr 1fr;gap:12px}.account-form{display:grid;gap:8px;align-content:start;padding:12px;background:var(--panel-soft);border:1px solid var(--border);border-radius:7px}.account-form h3{margin:0;font-size:.82rem}.account-form button{margin-top:3px}.account-list{display:grid;gap:6px;margin-top:12px}.account-row{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--border);border-radius:6px}.account-row.selected{border-color:var(--accent);background:var(--accent-soft)}.account-row button{margin-left:auto}.account-name{min-width:0;flex:1}.account-name strong,.account-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-name small{color:var(--muted);margin-top:2px}.skin{width:32px;height:32px;image-rendering:pixelated;border-radius:4px;background:var(--panel-soft);object-fit:contain}.account-row .small{margin-left:4px}
 
+/* Responsive + composed flexible sizing. */
+.app-frame{min-width:0;min-height:0} .launcher-stage{max-width:min(960px,100%);padding-inline:clamp(12px,3vw,32px);padding-block:clamp(12px,3vh,30px)} .minecraft-logo{width:clamp(210px,min(42vw,31vh),350px)} .minecraft-edition{width:clamp(155px,min(30vw,23vh),260px)} .bottom-actions{width:min(650px,calc(100vw - 48px));max-width:100%}.version-pill{width:min(460px,calc(100vw - 48px))}.progress-wrap{width:min(520px,calc(100vw - 56px))}.side-action{min-width:58px;height:44px;padding:4px;border-color:transparent;background:transparent;color:var(--muted);font-size:.62rem;gap:3px;box-shadow:none}.side-action:hover{background:var(--panel-soft);border-color:var(--border);color:var(--text-dim)}.side-action img{width:18px;height:18px}.bottom-actions{grid-template-columns:minmax(54px,1fr) minmax(180px,auto) minmax(54px,1fr);gap:clamp(10px,2vw,22px)}
+
+/* Subtle Minecraft-launcher motion. */
+@keyframes app-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dialog-enter{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes accent-in{from{opacity:.55;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
+.app-frame{animation:app-enter .22s ease-out}.mc-dialog[open]{animation:dialog-enter .16s ease-out}.instance-item.selected{animation:accent-in .14s ease-out}.launcher-stage{animation:app-enter .2s ease-out}.play-button,.side-action,.settings-button,.account-button,.nav-tab,.wallpaper-choice,.instance-item,.primary,.secondary{transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .12s ease,box-shadow .14s ease}.play-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.22)}.side-action:hover{transform:translateY(-1px)}.wallpaper-choice:hover{transform:translateY(-1px)}.wallpaper-choice.selected{box-shadow:0 0 0 1px var(--accent)}.account-button:hover,.settings-button:hover{transform:translateY(-1px)}.nav-tab.active{transition-delay:.01s}.progress::-webkit-progress-value{transition:width .18s ease} progress::-webkit-progress-value{transition:width .18s ease}
+html[data-animations="off"] *,html[data-animations="off"] *::before,html[data-animations="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+.settings-section{padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--panel-soft)}.settings-section summary{cursor:pointer;color:var(--text);font-size:.76rem;font-weight:600}.settings-form{display:grid;gap:8px;margin-top:10px}.check-row{display:flex;align-items:center;gap:7px}.check-row input{width:auto}.check-row label{display:inline}.settings-cards{margin-top:4px}
+
+@media(max-width:760px){.app-frame{grid-template-rows:54px minmax(0,1fr)}.topbar{padding-inline:10px}.settings-button span{display:none}.account-copy{max-width:100px}.account-kind{display:none}.launcher-stage{width:100%}.minecraft-logo{max-height:72px}.minecraft-edition{max-height:26px}.instance-heading p{display:none}.bottom-actions{margin-top:4px}.progress-wrap{margin-top:6px}.mc-dialog{padding:12px}.settings-layout{grid-template-columns:1fr}.settings-layout .nav-tabs{flex-direction:row;flex-wrap:wrap}.nav-tab{flex:1;text-align:center}.instance-dialog{width:calc(100vw - 20px);height:calc(100vh - 20px)}.dialog-grid{grid-template-columns:1fr}.account-forms{grid-template-columns:1fr}}
+@media(max-height:640px){.logo-block{gap:3px}.minecraft-logo{max-height:66px}.minecraft-edition{max-height:24px}.instance-heading{margin-top:4px}.version-pill{margin-block:6px}.bottom-actions{height:auto}.progress-wrap{margin-top:5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-height:720px){.launcher-stage{padding-top:12px;padding-bottom:14px}.logo-block{gap:4px}.minecraft-logo{max-height:82px}.minecraft-edition{max-height:30px}.bottom-actions{margin-top:4px}.progress-wrap{margin-top:8px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}

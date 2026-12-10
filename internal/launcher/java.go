@@ -100,7 +100,10 @@ func checkJava(ctx context.Context, javaPath string, required int) bool {
 	return JavaSatisfies(ParseJavaMajor(string(out)), required)
 }
 
-func findSystemJava(ctx context.Context, required int) (string, bool) {
+func findSystemJava(ctx context.Context, required int, preferred string) (string, bool) {
+	if preferred = strings.TrimSpace(preferred); preferred != "" && checkJava(ctx, preferred, required) {
+		return preferred, true
+	}
 	if configured := strings.TrimSpace(os.Getenv("NORVALE_JAVA")); configured != "" && checkJava(ctx, configured, required) {
 		return configured, true
 	}
@@ -124,6 +127,10 @@ func javaBinaryName() string {
 }
 
 func EnsureJava(ctx context.Context, cacheDir string, required int, instanceID string, emit func(Progress)) (string, error) {
+	return EnsureJavaWithPreferred(ctx, cacheDir, required, instanceID, emit, "")
+}
+
+func EnsureJavaWithPreferred(ctx context.Context, cacheDir string, required int, instanceID string, emit func(Progress), preferred string) (string, error) {
 	if required <= 0 {
 		required = 17
 	}
@@ -133,8 +140,7 @@ func EnsureJava(ctx context.Context, cacheDir string, required int, instanceID s
 	progress := func(phase, message string, current, total int, percent float64) {
 		emit(Progress{Phase: phase, Message: message, Current: current, Total: total, Percent: percent, InstanceID: instanceID})
 	}
-
-	if javaPath, ok := findSystemJava(ctx, required); ok {
+	if javaPath, ok := findSystemJava(ctx, required, preferred); ok {
 		progress("java", "Using compatible Java runtime", 1, 1, 100)
 		return javaPath, nil
 	}

@@ -1,9 +1,0 @@
-Minecraft pixel typeface assets
-
-Generated from copyrighted bitmap glyphs owned by Mojang AB / Microsoft. No Mojang font file is claimed to be originally released separately. Generated fonts are checked in for this application only after confirming compliance with applicable rights, the Minecraft EULA, and Minecraft Usage Guidelines.
-
-Source generator: https://github.com/minecraft-library/font-generator
-Minecraft EULA: https://www.minecraft.net/en-us/eula
-Usage guidelines: https://www.minecraft.net/en-us/usage-guidelines
-
-The generator repository itself is separate and is not part of this application's runtime.

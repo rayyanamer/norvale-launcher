@@ -81,7 +81,7 @@ func (m *Minecraft) prepare(ctx context.Context, instance Instance, gameDir stri
 	}
 
 	progressFn(Progress{Phase: "download", Message: "Downloading Minecraft client and libraries", InstanceID: instanceID})
-	if err := RunDownloads(ctx, m.HTTP, initialTasks, "download", instanceID, progressFn); err != nil {
+	if err := RunDownloadsWithWorkers(ctx, m.HTTP, initialTasks, "download", instanceID, progressFn, m.DownloadWorkers); err != nil {
 		return LaunchCommand{}, err
 	}
 

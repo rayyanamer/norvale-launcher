@@ -73,6 +73,7 @@ func NewService(dataDir string) (*Service, error) {
 		state: State{
 			Instances: []Instance{},
 			Accounts:  []Account{},
+			Settings:  DefaultSettings(),
 		},
 		minecraft: NewMinecraft(cacheDir),
 		running:   make(map[string]context.CancelFunc),
@@ -126,7 +127,16 @@ func (s *Service) loadState() error {
 	if loaded.Accounts == nil {
 		loaded.Accounts = []Account{}
 	}
+	if loaded.Settings == (LauncherSettings{}) {
+		loaded.Settings = DefaultSettings()
+	} else {
+		loaded.Settings, err = normalizeSettings(loaded.Settings)
+		if err != nil {
+			return err
+		}
+	}
 	s.state = loaded
+	s.applySettingsLocked()
 	return nil
 }
 

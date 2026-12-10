@@ -46,15 +46,12 @@ func main() {
 	})
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:         launcher.AppName,
-		Width:         1280,
-		Height:        720,
-		MinWidth:      1280,
-		MinHeight:     720,
-		MaxWidth:      1280,
-		MaxHeight:     720,
-		DisableResize: true,
-		URL:           "/",
+		Title:     launcher.AppName,
+		Width:     1280,
+		Height:    720,
+		MinWidth:  800,
+		MinHeight: 600,
+		URL:       "/",
 	})
 
 	app.OnShutdown(func() {
