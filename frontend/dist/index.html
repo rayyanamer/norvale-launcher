@@ -80,8 +80,14 @@
     </div>
 
     <div class="dialog-grid">
-      <section class="instance-section">
-        <div class="section-heading"><h3>Your instances</h3><button id="newInstanceButton" type="button" class="icon-button" aria-label="Create instance" title="Create instance">+</button></div>
+      <section class="instance-section instance-manager">
+        <div class="section-heading"><div><p class="eyebrow">Instance maker</p><h3>Your instances</h3></div><button id="newInstanceButton" type="button" class="icon-button" aria-label="Create instance" title="Create instance">+</button></div>
+        <div id="instanceStats" class="instance-stats"></div>
+        <div class="instance-toolbar">
+          <label class="instance-search">Search<input id="instanceSearch" type="search" placeholder="Name, version, loader, path…" autocomplete="off" /></label>
+          <label>Filter<select id="instanceFilter"><option value="all">All instances</option><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option><option value="offline">Offline</option><option value="elyby">Ely.by</option><option value="custom">Custom paths</option></select></label>
+        </div>
+        <div class="instance-meta-row"><span id="instanceCount">0 instances</span><span id="instanceFilteredCount">All shown</span></div>
         <div id="instanceList" class="instance-list" aria-live="polite"></div>
       </section>
 

@@ -23,6 +23,8 @@ let progress = { phase: 'idle', message: 'Ready', current: 0, total: 0, percent:
 let running = false;
 let logs = [];
 let currentView = 'installations';
+let instanceSearch = '';
+let instanceFilter = 'all';
 let wallpapers = [];
 let currentWallpaper = 'mojang-java';
 let savedWorlds = [];
@@ -73,49 +75,25 @@ function render() {
 function selectedInstance() { return instances.find((item) => item.id === selectedID); }
 
 function renderInstances() {
-  const list = el('instanceList');
-  list.replaceChildren();
-  if (instances.length === 0) {
-    list.append(textElement('p', '', 'No instances yet. Create one above.'));
-    return;
-  }
+  const list=el('instanceList');list.replaceChildren();const query=instanceSearch.trim().toLowerCase();
+  const filtered=instances.filter((instance)=>{
+    const loader=instance.modLoader||'vanilla';const profile=instance.accountType||'offline';
+    if(query && !`${instance.name||''} ${instance.version||''} ${loader} ${profile} ${instance.gamePath||''}`.toLowerCase().includes(query))return false;
+    if(instanceFilter==='all')return true;if(instanceFilter==='custom')return !!instance.gamePath;if(instanceFilter==='offline'||instanceFilter==='elyby')return profile===instanceFilter;return loader===instanceFilter;
+  });
 
-  for (const instance of instances) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = `instance-item${instance.id === selectedID ? ' selected' : ''}`;
-    item.dataset.id = instance.id;
+  el('instanceCount').textContent=`${instances.length} ${instances.length===1?'instance':'instances'}`;el('instanceFilteredCount').textContent=filtered.length===instances.length?'All shown':`${filtered.length} matching`;
+  const stats=el('instanceStats');stats.replaceChildren();for(const [label,value] of [['Instances',instances.length],['Fabric',instances.filter((i)=>(i.modLoader||'vanilla')==='fabric').length],['Quilt',instances.filter((i)=>(i.modLoader||'vanilla')==='quilt').length],['Custom paths',instances.filter((i)=>!!i.gamePath).length],['Ely.by',instances.filter((i)=>i.accountType==='elyby').length]]){const stat=document.createElement('div');stat.className='instance-stat';stat.append(textElement('strong','',String(value)),textElement('span','',label));stats.append(stat);}
 
-    const icon = document.createElement('span');
-    icon.className = 'instance-icon';
-    icon.setAttribute('aria-hidden', 'true');
-    const block = document.createElement('img');
-    block.src = './assets/minecraft-crafting-table-front.png';
-    block.alt = '';
-    icon.append(block);
-
-    const copy = document.createElement('span');
-    copy.className = 'instance-copy';
-    copy.append(textElement('strong', '', instance.name || 'Instance'));
-    const profile = instance.accountType === 'elyby' ? 'Ely.by' : 'Offline';
-    const location = instance.gamePath ? ' · custom path' : '';
-    copy.append(textElement('small', '', `${instance.version} · ${instance.ram || 2048} MB · ${profile}${location}`));
-
-    const check = document.createElement('span');
-    check.className = 'instance-check';
-    check.setAttribute('aria-hidden', 'true');
-    const checkIcon = document.createElement('img');
-    checkIcon.src = instance.id === selectedID ? './assets/minecraft-checkbox-selected.png' : './assets/minecraft-checkbox.png';
-    checkIcon.alt = '';
-    check.append(checkIcon);
-
-    item.append(icon, copy, check);
-    item.addEventListener('click', async () => {
-      selectedID = instance.id;
-      render();
-      try { await invoke('SelectInstance', instance.id); } catch (error) { setError(error.message); }
-    });
-    list.append(item);
+  if(instances.length===0){list.append(textElement('p','instance-empty','No instances yet. Create one above.'));return;}if(filtered.length===0){list.append(textElement('p','instance-empty','No matching instances.'));return;}
+  for(const instance of filtered){
+    const item=document.createElement('button');item.type='button';item.className=`instance-item${instance.id===selectedID?' selected':''}`;item.dataset.id=instance.id;
+    const icon=document.createElement('span');icon.className='instance-icon';icon.setAttribute('aria-hidden','true');const block=document.createElement('img');block.src='./assets/minecraft-crafting-table-front.png';block.alt='';icon.append(block);
+    const copy=document.createElement('span');copy.className='instance-copy';copy.append(textElement('strong','',instance.name||'Instance'));
+    const profile=instance.accountType==='elyby'?'Ely.by':'Offline';const loader=instance.modLoader==='fabric'?'Fabric':instance.modLoader==='quilt'?'Quilt':'Vanilla';const location=instance.gamePath?'Custom path':'Isolated';
+    copy.append(textElement('small','',`${instance.version} · ${instance.ram||2048} MB · ${profile}`));copy.append(textElement('small','instance-secondary',`${loader} · ${location}`));
+    const check=document.createElement('span');check.className='instance-check';check.setAttribute('aria-hidden','true');const checkIcon=document.createElement('img');checkIcon.src=instance.id===selectedID?'./assets/minecraft-checkbox-selected.png':'./assets/minecraft-checkbox.png';checkIcon.alt='';check.append(checkIcon);
+    item.append(icon,copy,check);item.addEventListener('click',async()=>{selectedID=instance.id;render();try{await invoke('SelectInstance',instance.id);}catch(error){setError(error.message);}});list.append(item);
   }
 }
 
@@ -162,18 +140,7 @@ function renderProgress() {
 
 const SKIN_HEAD_FALLBACK = './assets/minecraft-player-head.png';
 
-async function skinHeadSource(source) {
-  if (!source || typeof source !== 'string') return '';
-  return new Promise((resolve) => {
-    const image = new Image(); image.crossOrigin='anonymous'; image.decoding='async';
-    image.onload=()=>{ try {
-      const canvas=document.createElement('canvas'); canvas.width=32;canvas.height=32; const ctx=canvas.getContext('2d'); if(!ctx){resolve('');return;} ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(image,8,8,8,8,0,0,32,32); if(image.width>=48 && image.height>=16){ctx.drawImage(image,40,8,8,8,0,0,32,32);} resolve(canvas.toDataURL('image/png'));
-    }catch{resolve('');} }; image.onerror=()=>resolve(''); image.src=source;
-  });
-}
-
-async function renderSkinHead(image, source) { image.src=SKIN_HEAD_FALLBACK; const head=await skinHeadSource(source); if(head) image.src=head; }
+async function renderSkinHead(image, source) { image.src=SKIN_HEAD_FALLBACK; if(!source)return; try{const head=await invoke('RenderSkinHead',source);if(head)image.src=head;}catch{/* local Steve-head fallback; no full skin */} }
 
 function renderAccounts() {
   const selected = accounts.find((account) => account.selected);
@@ -514,6 +481,8 @@ el('quickPlayButton').addEventListener('click',async()=>{
 
 el('instanceManagerButton').addEventListener('click',()=>{ el('instanceDialog').showModal(); render(); renderInstances(); renderLaunch(); });
 el('closeInstances').addEventListener('click',()=>el('instanceDialog').close());
+el('instanceSearch').addEventListener('input',(event)=>{instanceSearch=event.currentTarget.value;renderInstances();});
+el('instanceFilter').addEventListener('change',(event)=>{instanceFilter=event.currentTarget.value;renderInstances();});
 el('gameFolderButton').addEventListener('click',async()=>{ try{ await invoke('OpenGameFolder',selectedID); }catch(error){setError(error.message);} });
 el('settingsButton').addEventListener('click',()=>{ currentView='installations'; el('settingsDialog').showModal(); render(); renderAuxiliary(); renderWallpapers(); renderLogs(); });
 el('closeSettings').addEventListener('click',()=>el('settingsDialog').close());

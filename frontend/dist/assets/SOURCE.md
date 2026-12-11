@@ -19,6 +19,6 @@ Five 1920×1080 PNG wallpapers released by Mojang on Minecraft.net are checked i
 
 ## Fonts
 
-`InterVariable.woff2` is **Inter**, an open-source variable sans typeface (OFL-1.1), checked in for a clean, legible UI. It is not claimed to be a Minecraft/Mojang typeface. Original Minecraft Java uses bitmap glyph sheets rather than a separate font file; Minecraft-style pixel accents come from official block + GUI image textures.
+`minecraft-regular.otf` and `minecraft-bold.otf` are **Minecraft** pixel typefaces generated from Mojang’s original Minecraft Java `ascii.png` bitmap glyph sheet using **minecraft-library/font-generator**, pixel-perfect vector tracing. Original Minecraft Java uses bitmap glyph sheets rather than a separate font file; generated typefaces are not claimed to be a Mojang-released font. Original bitmap assets are copyrighted by Mojang; check Minecraft EULA + Minecraft Usage Guidelines before redistribution. Official block + GUI image textures are checked in separately.
 
 Minecraft, Mojang Studios, and related trademarks/copyrighted artwork belong to their respective owners. Check Mojang/Microsoft brand and asset usage terms before redistribution; this independent project does not claim ownership or endorsement.
